@@ -133,6 +133,10 @@ body{
 .syncbadge{font-size:12px; font-weight:700; color:var(--ph); padding:4px 10px; white-space:nowrap; border-radius:999px; background:var(--band-2)}
 .syncbadge.ok{color:var(--matcha)}
 .syncbadge.off{color:var(--red)}
+.syncbadge.dirty{color:#B7791F; background:#FDF3DC}
+.savebtn{background:var(--blue); border-color:var(--blue); color:#fff}
+.savebtn:hover{background:var(--blue); border-color:var(--blue); color:#fff; opacity:.9}
+.savebtn.need{background:var(--red); border-color:var(--red); box-shadow:0 0 0 4px color-mix(in srgb, var(--red) 18%, transparent)}
 
 /* ---------- 날짜 카드 ---------- */
 .day{
@@ -415,6 +419,7 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:10px; borde
     </div>
     <div class="metabar">
       <span class="syncbadge wait" id="syncBadge">● 공용 저장소 연결 중…</span>
+      <button class="ghost savebtn" id="btnSave">저장</button>
       <button class="ghost" id="btnPrint">인쇄 · PDF</button>
     </div>
   </header>
@@ -934,6 +939,7 @@ if(!window.__fbSource){
   var synced = null;      /* 서버에 있다고 알고 있는 내용 (방금 올린 것 포함) */
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
+  var dirty = false, lastSavedAt = "";   /* 저장 버튼을 누르기 전 고친 내용이 있는지 */
   var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId"];
   var writeDenied = false;
 
@@ -1016,29 +1022,35 @@ if(!window.__fbSource){
     b.textContent = text;
   }
   function refreshBadge(){
+    var sb=document.getElementById("btnSave");
+    if(sb) sb.classList.toggle("need", !!dirty);
     if(!dbRef){
       setSync("off", fbProblem==="load" ? "● Firebase를 불러오지 못함 · 이 기기에만 저장" : "● 동기화 오류 · 이 기기에만 저장");
       return;
     }
     if(!ready){ setSync("wait","● 공용 저장소 연결 중…"); return; }
-    if(!connected){ setSync("off","● 연결 끊김 · 이 기기에 보관 중"); return; }
-    if(tSave || tPush || pendingWrites>0){ setSync("wait","● 저장 중…"); return; }
-    setSync("ok","● 자동 저장됨");
+    if(!connected){ setSync("off", dirty ? "● 연결 끊김 · 고친 내용은 이 기기에 보관 중" : "● 연결 끊김"); return; }
+    if(pendingWrites>0){ setSync("wait","● 저장 중…"); return; }
+    if(dirty){ setSync("dirty","● 저장 안 됨 · 저장 버튼을 눌러주세요"); return; }
+    setSync("ok", lastSavedAt ? "● 저장됨 · "+lastSavedAt : "● 저장됨");
   }
 
   function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 
-  /* 버튼 등으로 바뀐 경우: 바로 기기에 보관하고 잠시 뒤 서버에 올립니다 */
+  /* 고친 내용은 이 기기에만 보관해 두고(새로고침해도 남음), "저장" 버튼을 눌러야 서버에 올립니다 */
+  function recheckDirty(){
+    dirty = ready ? !!(synced && diffUpdates(state, synced)) : true;
+    refreshBadge();
+  }
   function saveLocalDraft(){
     clearTimeout(tSave); tSave=null;
     saveLocal();
-    schedulePush(700);
+    recheckDirty();
   }
-  /* 글자 입력: 입력이 잠깐 멈추면 저장합니다 */
   function queueLocalDraft(){
     clearTimeout(tSave);
-    tSave = setTimeout(function(){ tSave=null; saveLocalDraft(); }, 400);
-    refreshBadge();
+    dirty = true; refreshBadge();
+    tSave = setTimeout(function(){ tSave=null; saveLocal(); recheckDirty(); }, 400);
   }
   function schedulePush(ms){
     clearTimeout(tPush);
@@ -1053,18 +1065,21 @@ if(!window.__fbSource){
     if(!dbRef || !ready){ refreshBadge(); return; }
     if(writeDenied){ setSync("off","● 서버가 저장을 거부함 · 이 기기에만 저장"); return; }
     var up = diffUpdates(state, synced);
-    if(!up){ refreshBadge(); return; }
+    if(!up){ dirty=false; refreshBadge(); return; }
     synced = applyUpdates(synced, up);
     pendingWrites++;
     refreshBadge();
     dbRef.update(up).then(function(){
       pendingWrites--;
       confirmed = applyUpdates(confirmed, up); storeConfirmed();
+      lastSavedAt = new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+      dirty = !!diffUpdates(state, synced);
       setStatus("자동 저장됨(모든 기기에 반영) · " + nowKo());
       refreshBadge();
     }).catch(function(err){
       pendingWrites--;
       synced = clone(confirmed);   /* 다음 저장 때 다시 올리도록 되돌려 둡니다 */
+      dirty = true;
       if(err && /PERMISSION/i.test(String(err.code||err.message||err))){
         writeDenied = true;
         setStatus("공용 저장소가 저장을 거부했습니다 (PERMISSION_DENIED) — Firebase 콘솔의 Realtime Database '규칙'에서 쓰기(.write)가 막혀 있습니다. 읽기는 되지만 저장은 안 되는 상태라, 고친 내용이 서버 내용으로 되돌아갑니다.");
@@ -1080,9 +1095,7 @@ if(!window.__fbSource){
   function save(){
     clearTimeout(tSave); tSave=null;
     pushChanges();
-    if(!dbRef || !ready || !connected){
-      setStatus("지금은 공용 저장소에 연결되어 있지 않아 이 기기에 보관해 두었습니다. 연결되면 자동으로 올라갑니다.");
-    }
+    if(dbRef && ready && !connected) setSync("off","● 연결 끊김 · 연결되면 바로 올라가요");
   }
 
   /* 지금 글자를 입력하는 중인지 */
@@ -1109,7 +1122,7 @@ if(!window.__fbSource){
         그 뒤에 넣은 사진·글자가 저장되지 않고 새로고침하면 사라집니다) */
     titleIn.value = state.title || "도쿄 가족여행";
     paintRange(); render();
-    if(diffUpdates(state, synced)) schedulePush(300);
+    dirty = !!diffUpdates(state, synced); refreshBadge();
     return !!localUp;
   }
 
@@ -1122,13 +1135,6 @@ if(!window.__fbSource){
         setStatus("다른 기기에서 바뀐 내용을 반영했습니다 · " + nowKo());
       }
     }, 60);
-  });
-  /* 앱을 전환하거나 창을 닫을 때는 기다리지 않고 바로 올립니다 */
-  document.addEventListener("visibilitychange", function(){
-    if(document.visibilityState==="hidden" && (tSave || tPush)){ clearTimeout(tSave); tSave=null; pushChanges(); }
-  });
-  window.addEventListener("pagehide", function(){
-    if(tSave || tPush){ clearTimeout(tSave); tSave=null; pushChanges(); }
   });
 
   /* 공용 저장소(Firebase)와 연결합니다 — 처음 불러오기 + 이후 실시간 반영 */
@@ -1670,58 +1676,6 @@ if(!window.__fbSource){
     }
     if(card.dates.indexOf(today)!==-1) head.appendChild(E("span","today","오늘"));
 
-    var rangeWrap=E("span","rangeset");
-    var rangelbl=E("span","rangelbl","기간");
-    rangelbl.title="기간(같은 일정 반복) — 종료일을 넣으면 그 날짜까지 이 카드 하나로 합쳐집니다";
-    rangeWrap.appendChild(rangelbl);
-    var endIn=document.createElement("input"); endIn.type="date"; endIn.className="rangeend";
-    endIn.min=iso;
-    endIn.value = grouped ? card.end : "";
-    endIn.title="종료일을 넣으면 그 날짜까지 이 카드 하나로 합쳐집니다";
-    var committing=false;
-    function commitEnd(){
-      if(committing) return; committing=true;
-      var v=endIn.value;
-      if(!v){
-        if(D.groupEnd){ delete D.groupEnd; saveLocalDraft(); render(); }
-        committing=false; return;
-      }
-      if(v<=iso){
-        setStatus("시작일보다 뒤 날짜를 선택해 주세요.");
-        endIn.value = grouped ? card.end : "";
-        committing=false; return;
-      }
-      /* 종료일까지 아직 없는 날짜가 있으면 자동으로 채워 넣어서 항상 합쳐지게 합니다 */
-      if(state.dates.indexOf(v)===-1){
-        var k=iso;
-        while(k<=v){
-          if(state.dates.indexOf(k)===-1){ state.dates.push(k); if(!state.days[k]) state.days[k]=blankDay(); }
-          var dk=new Date(k+"T00:00:00"); dk.setDate(dk.getDate()+1); k=isoOf(dk);
-        }
-        state.dates=state.dates.slice().sort();
-      }
-      D.groupEnd=v; saveLocalDraft(); paintRange(); render();
-      committing=false;
-    }
-    endIn.addEventListener("change",commitEnd);
-    endIn.addEventListener("input",commitEnd);
-    rangeWrap.appendChild(endIn);
-    head.appendChild(rangeWrap);
-
-    var dx=E("button","dayx","날짜 빼기"); dx.type="button"; dx.title="이 날짜를 일정에서 제외";
-    dx.addEventListener("click",function(){
-      state.dates=state.dates.filter(function(k){ return k!==iso; });
-      saveLocalDraft(); paintRange(); render();
-      setStatus(fmtLong(d)+"을(를) 일정에서 뺐습니다.");
-    });
-    head.appendChild(dx);
-    var wxw=E("div","wxwrap");
-    D.wx.forEach(function(w,i){ wxw.appendChild(wxRow(iso,w,i)); });
-    var aw=E("button","addwx", D.wx.length? "＋ 도시" : "＋ 날씨");
-    aw.type="button";
-    aw.addEventListener("click",function(){ D.wx.push({city:"도쿄",lo:"",hi:"",ic:"sun"}); saveLocalDraft(); render(); });
-    wxw.appendChild(aw);
-    head.appendChild(wxw);
     sec.appendChild(head);
 
     D.blocks.forEach(function(b,idx){
@@ -1818,6 +1772,10 @@ if(!window.__fbSource){
 
 
   document.getElementById("btnPrint").addEventListener("click",function(){ window.print(); });
+  document.getElementById("btnSave").addEventListener("click",function(){ save(); });
+  document.addEventListener("keydown",function(e){
+    if((e.ctrlKey||e.metaKey) && (e.key==="s"||e.key==="S")){ e.preventDefault(); save(); }
+  });
 
 
   paintRange(); render();
