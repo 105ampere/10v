@@ -756,6 +756,15 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
 <script>
+/* gstatic.com 이 막혀 Firebase를 못 불러왔으면 예비 주소(jsdelivr)에서 한 번 더 불러옵니다 */
+window.__fbSource = (typeof firebase !== "undefined" && firebase.database) ? "gstatic" : "";
+if(!window.__fbSource){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/firebase@10.13.2/firebase-app-compat.js"><\/script>');
+  document.write('<script src="https://cdn.jsdelivr.net/npm/firebase@10.13.2/firebase-database-compat.js"><\/script>');
+  document.write('<script>window.__fbSource=(typeof firebase!=="undefined"&&firebase.database)?"jsdelivr":"none";<\/script>');
+}
+</script>
+<script>
 (function(){
   "use strict";
   var KEY="milano-trip-doc-v1", START="2026-09-29", END="2026-10-13";
@@ -801,14 +810,16 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
     appId: "1:237255963258:web:dc67ca62e064279875c1c3",
     measurementId: "G-4N1WMCZ7MC"
   };
-  var dbRef = null, rootDb = null;
+  var dbRef = null, rootDb = null, fbProblem = "";
   try{
-    if (typeof firebase !== "undefined"){
+    if (typeof firebase !== "undefined" && firebase.database){
       firebase.initializeApp(firebaseConfig);
       rootDb = firebase.database();
       dbRef = rootDb.ref("trip");
+    } else {
+      fbProblem = "load";   /* Firebase 프로그램 파일을 내려받지 못함 (네트워크·보안 프로그램·광고 차단 확장 등) */
     }
-  }catch(e){ dbRef = null; }
+  }catch(e){ dbRef = null; fbProblem = "init:" + (e && e.message || e); }
 
   /* Firebase는 객체의 키 순서를 그대로 보존하지 않으므로, 내가 방금 쓴 내용이 그대로
      되돌아온 것인지 비교할 때는 키 순서를 무시하는 방식으로 비교해야 합니다.
@@ -910,7 +921,10 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
     b.textContent = text;
   }
   function refreshBadge(){
-    if(!dbRef){ setSync("off","● 동기화 꺼짐 · 이 기기에만 저장"); return; }
+    if(!dbRef){
+      setSync("off", fbProblem==="load" ? "● Firebase를 불러오지 못함 · 이 기기에만 저장" : "● 동기화 오류 · 이 기기에만 저장");
+      return;
+    }
     if(!ready){ setSync("wait","● 공용 저장소 연결 중…"); return; }
     if(!connected){ setSync("off","● 연결 끊김 · 이 기기에 보관 중"); return; }
     if(tSave || tPush || pendingWrites>0){ setSync("wait","● 저장 중…"); return; }
@@ -1018,7 +1032,12 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
   function initSync(){
     confirmed = loadConfirmed();
     synced = clone(confirmed);
-    if(!dbRef){ setStatus("동기화 기능을 불러오지 못했습니다 (이 기기에만 저장됩니다)."); refreshBadge(); return; }
+    if(!dbRef){
+      setStatus(fbProblem==="load"
+        ? "Firebase 프로그램 파일(www.gstatic.com, cdn.jsdelivr.net)을 둘 다 내려받지 못했습니다. 회사 네트워크·보안 프로그램·광고 차단 확장 프로그램이 막고 있을 가능성이 큽니다. 지금은 이 기기에만 저장됩니다."
+        : "동기화를 시작하지 못했습니다 (" + fbProblem + "). 지금은 이 기기에만 저장됩니다.");
+      refreshBadge(); return;
+    }
     refreshBadge();
     rootDb.ref(".info/connected").on("value", function(s){
       connected = (s.val() === true);
