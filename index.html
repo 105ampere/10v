@@ -867,7 +867,8 @@ if(!window.__fbSource){
   var synced = null;      /* 서버에 있다고 알고 있는 내용 (방금 올린 것 포함) */
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
-  var META = ["title","dates","seedVersion","dateFix"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId"];
+  var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
   function normDay(D){
@@ -983,6 +984,7 @@ if(!window.__fbSource){
     clearTimeout(tPush); tPush=null;
     saveLocal();
     if(!dbRef || !ready){ refreshBadge(); return; }
+    if(writeDenied){ setSync("off","● 서버가 저장을 거부함 · 이 기기에만 저장"); return; }
     var up = diffUpdates(state, synced);
     if(!up){ refreshBadge(); return; }
     synced = applyUpdates(synced, up);
@@ -996,6 +998,12 @@ if(!window.__fbSource){
     }).catch(function(err){
       pendingWrites--;
       synced = clone(confirmed);   /* 다음 저장 때 다시 올리도록 되돌려 둡니다 */
+      if(err && /PERMISSION/i.test(String(err.code||err.message||err))){
+        writeDenied = true;
+        setStatus("공용 저장소가 저장을 거부했습니다 (PERMISSION_DENIED) — Firebase 콘솔의 Realtime Database '규칙'에서 쓰기(.write)가 막혀 있습니다. 읽기는 되지만 저장은 안 되는 상태라, 고친 내용이 서버 내용으로 되돌아갑니다.");
+        setSync("off","● 서버가 저장을 거부함 · 이 기기에만 저장");
+        return;
+      }
       setStatus("공용 저장소에 저장하지 못했습니다 — 이 기기에는 보관되어 있습니다 (" + ((err && err.code) || "오류") + ")");
       setSync("off","● 저장 실패 · 이 기기에 보관 중");
     });
@@ -1028,7 +1036,7 @@ if(!window.__fbSource){
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     var before = stableStringify(normAll(state));
     state = next;
-    normalize(); fixShiftedDates(); applyConfirmed();
+    normalize(); fixShiftedDates(); applyConfirmed(); applyForcedRange();
     saveLocal();
     if(stableStringify(normAll(state)) !== before){
       titleIn.value = state.title || "유럽 출장 스케줄";
@@ -1213,6 +1221,20 @@ if(!window.__fbSource){
   }
   fixShiftedDates();
   applyConfirmed();
+
+  /* 기간을 한 번 강제로 맞춥니다 (2026-12-31 ~ 2027-01-04).
+     이미 적용된 적이 있으면(서버에 같은 표시가 있으면) 다시 하지 않으므로, 이후 직접 바꾼 기간은 그대로 유지됩니다.
+     예전 날짜(2026-09-29 ~ 10-13)의 내용과 사진은 모두 지우고 빈 날짜 5개로 새로 시작합니다. */
+  var FORCE_RANGE = {id:"2026-12-31~2027-01-04", from:"2026-12-31", to:"2027-01-04"};
+  function applyForcedRange(){
+    if(state.forceRangeId === FORCE_RANGE.id) return false;
+    state.dates = days(FORCE_RANGE.from, FORCE_RANGE.to);
+    state.days = {};
+    state.dates.forEach(function(k){ state.days[k]=blankDay(); });
+    state.forceRangeId = FORCE_RANGE.id;
+    return true;
+  }
+  applyForcedRange();
 
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
