@@ -87,6 +87,9 @@ body{margin:0; background:var(--page); color:var(--ink); font-family:var(--sans)
 .ghost:focus-visible{outline:2px solid var(--blue); outline-offset:2px}
 .ghost.primary{background:var(--blue); border-color:var(--blue); color:#fff}
 .ghost.primary:hover{background:var(--blue); border-color:var(--blue); color:#fff; opacity:.9}
+.syncbadge{font-size:12px; font-weight:600; color:var(--ph); padding:3px 4px; white-space:nowrap}
+.syncbadge.ok{color:var(--memo-emph)}
+.syncbadge.off{color:var(--red)}
 
 /* ---------- day ---------- */
 .day{margin-top:30px}
@@ -321,7 +324,8 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
     <h1><input id="docTitle" aria-label="문서 제목" value="유럽 출장 스케줄"></h1>
     <p class="range" id="docRange">2026.09.29 ~ 2026.10.14</p>
     <div class="metabar">
-      <button class="ghost primary" id="btnSave">저장</button>
+      <span class="syncbadge wait" id="syncBadge">● 공용 저장소 연결 중…</span>
+      <button class="ghost" id="btnSave">지금 저장</button>
       <button class="ghost" id="btnPrint">인쇄 · PDF</button>
       <button class="ghost" id="btnPanel">저장 · 백업</button>
     </div>
@@ -333,7 +337,7 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
   <details class="panel" id="panel">
     <summary>저장 · 백업 · 오프라인 사용법</summary>
     <div class="pbody">
-      <p>입력하는 동안에는 <b>이 기기에만 임시로 저장</b>되고, 다른 브라우저·기기에는 반영되지 않습니다. 위쪽의 <b>"저장"</b> 버튼을 눌러야 그 내용이 공용 저장소에 반영되어 어떤 기기에서 열어도 같은 내용이 보이게 됩니다. 인터넷이 없는 상태(비행기 안 등)에서 보시려면 출국 전에 위 <b>"인쇄 · PDF"</b> 버튼으로 미리 인쇄해두시는 걸 권장드려요. QR코드는 인터넷 없이 이 화면에서 직접 만들어집니다.</p>
+      <p>입력하면 <b>잠깐 뒤 자동으로 공용 저장소에 저장</b>되고, 다른 기기에서 열어둔 화면에도 바로 반영됩니다. 위쪽 표시가 <b>"● 자동 저장됨"</b>이면 모든 기기에 반영된 상태이고, <b>"● 연결 끊김"</b>이면 이 기기에 보관해 두었다가 연결되면 자동으로 올립니다. 바뀐 날짜만 올리므로 두 기기에서 서로 다른 날짜를 고쳐도 지워지지 않습니다(같은 날짜를 동시에 고치면 나중에 저장된 쪽이 남습니다). 인터넷이 없는 상태(비행기 안 등)에서 보시려면 출국 전에 위 <b>"인쇄 · PDF"</b> 버튼으로 미리 인쇄해두시는 걸 권장드려요. QR코드는 인터넷 없이 이 화면에서 직접 만들어집니다.</p>
       <p>아래 백업 글자는 공용 저장소에 문제가 생겼을 때를 대비한 예비용입니다 — ① 이 칸의 글자를 <b>복사</b> → ② 다른 화면을 열고 아래 칸에 <b>붙여넣기</b> → ③ <b>붙여넣은 내용 불러오기</b>.</p>
       <div class="rangerow">
         <label>기간 <input type="date" id="rangeFrom"></label>
@@ -797,11 +801,12 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
     appId: "1:237255963258:web:dc67ca62e064279875c1c3",
     measurementId: "G-4N1WMCZ7MC"
   };
-  var dbRef = null, lastSynced = null;
+  var dbRef = null, rootDb = null;
   try{
     if (typeof firebase !== "undefined"){
       firebase.initializeApp(firebaseConfig);
-      dbRef = firebase.database().ref("trip");
+      rootDb = firebase.database();
+      dbRef = rootDb.ref("trip");
     }
   }catch(e){ dbRef = null; }
 
@@ -835,64 +840,218 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
   function load(){ try{ var r=localStorage.getItem(KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
   var st=document.getElementById("statusLine"), tSave=null;
   function setStatus(t){ if(st) st.textContent=t; }
+  function nowKo(){ return new Date().toLocaleString("ko-KR"); }
 
-  /* 입력하는 동안에는 이 기기에만(임시로) 저장해두고, 다른 기기·화면에는
-     아직 반영하지 않습니다 — 위쪽 "저장" 버튼을 눌러야 모두에게 반영됩니다. */
-  function saveLocalDraft(){
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
-    setStatus("임시 저장됨(이 기기에만) · 다른 화면에 반영하려면 위 \"저장\" 버튼을 눌러주세요");
+  /* ---------- 자동 저장 · 실시간 동기화 ----------
+     · 입력하면 잠깐(약 1초) 뒤 자동으로 공용 저장소(Firebase)에 올립니다.
+     · 서버 전체를 덮어쓰지 않고 "바뀐 날짜만" 올립니다 — 두 기기에서 서로 다른
+       날짜를 고쳐도 서로의 내용을 지우지 않습니다.
+     · 다른 기기에서 바뀐 내용은 바로 반영합니다. 단, 지금 글자를 입력하는 중이면
+       그 칸에서 벗어날 때까지 기다렸다가 반영합니다(입력 중인 글자가 사라지지 않도록).
+     · 인터넷이 끊긴 동안 고친 내용은 이 기기에 보관해 두었다가, 다시 연결되면
+       그 날짜만 올립니다. */
+  var SKEY = KEY + "-synced";
+  var synced = null;      /* 서버에 있다고 알고 있는 내용 (방금 올린 것 포함) */
+  var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
+  var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
+  var META = ["title","dates","seedVersion","dateFix"];
+
+  function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
+  function normDay(D){
+    D = D || {};
+    if(!Array.isArray(D.wx)) D.wx=[];
+    if(!Array.isArray(D.blocks)) D.blocks=[];
+    if(D.note==null) D.note="";
+    if(D.collapsed==null) D.collapsed=false;
+    return D;
   }
-  function queueLocalDraft(){ clearTimeout(tSave); tSave=setTimeout(saveLocalDraft,350); }
+  function normAll(obj){
+    var o = clone(obj) || {};
+    if(!o.days) o.days = {};
+    Object.keys(o.days).forEach(function(k){ o.days[k] = normDay(o.days[k]); });
+    return o;
+  }
+  function sameDoc(a,b){ return stableStringify(normAll(a)) === stableStringify(normAll(b)); }
 
-  /* "저장" 버튼을 눌렀을 때만 실제로 공용 저장소(Firebase)에 반영합니다 */
+  /* cur 와 base 를 비교해 바뀐 부분만 { "days/2026-10-01": {...}, "title": "..." } 모양으로 돌려줍니다 */
+  function diffUpdates(cur, base){
+    var a = normAll(cur), b = normAll(base), up = {}, n = 0;
+    META.forEach(function(k){
+      var av = a[k]===undefined ? null : a[k], bv = b[k]===undefined ? null : b[k];
+      if(stableStringify(av) !== stableStringify(bv)){ up[k] = av; n++; }
+    });
+    var keys = {};
+    Object.keys(a.days).forEach(function(k){ keys[k]=1; });
+    Object.keys(b.days).forEach(function(k){ keys[k]=1; });
+    Object.keys(keys).forEach(function(k){
+      var av = a.days[k] || null, bv = b.days[k] || null;
+      if(stableStringify(av) !== stableStringify(bv)){ up["days/"+k] = av; n++; }
+    });
+    return n ? up : null;
+  }
+  function applyUpdates(base, up){
+    var o = clone(base) || {};
+    if(!o.days) o.days = {};
+    Object.keys(up).forEach(function(p){
+      var v = clone(up[p]);
+      if(p.indexOf("days/")===0){ var k=p.slice(5); if(v==null) delete o.days[k]; else o.days[k]=v; }
+      else { if(v==null) delete o[p]; else o[p]=v; }
+    });
+    return o;
+  }
+  function loadConfirmed(){ try{ var r=localStorage.getItem(SKEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+  function storeConfirmed(){ try{ localStorage.setItem(SKEY, JSON.stringify(confirmed)); }catch(e){} }
+
+  /* 위쪽 동기화 상태 표시 */
+  function setSync(kind, text){
+    var b = document.getElementById("syncBadge");
+    if(!b) return;
+    b.className = "syncbadge " + kind;
+    b.textContent = text;
+  }
+  function refreshBadge(){
+    if(!dbRef){ setSync("off","● 동기화 꺼짐 · 이 기기에만 저장"); return; }
+    if(!ready){ setSync("wait","● 공용 저장소 연결 중…"); return; }
+    if(!connected){ setSync("off","● 연결 끊김 · 이 기기에 보관 중"); return; }
+    if(tSave || tPush || pendingWrites>0){ setSync("wait","● 저장 중…"); return; }
+    setSync("ok","● 자동 저장됨");
+  }
+
+  function saveLocal(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+  /* 버튼 등으로 바뀐 경우: 바로 기기에 보관하고 잠시 뒤 서버에 올립니다 */
+  function saveLocalDraft(){
+    clearTimeout(tSave); tSave=null;
+    saveLocal();
+    schedulePush(700);
+  }
+  /* 글자 입력: 입력이 잠깐 멈추면 저장합니다 */
+  function queueLocalDraft(){
+    clearTimeout(tSave);
+    tSave = setTimeout(function(){ tSave=null; saveLocalDraft(); }, 400);
+    refreshBadge();
+  }
+  function schedulePush(ms){
+    clearTimeout(tPush);
+    tPush = setTimeout(function(){ tPush=null; pushChanges(); }, ms);
+    refreshBadge();
+  }
+
+  /* 서버에 바뀐 날짜만 올립니다 */
+  function pushChanges(){
+    clearTimeout(tPush); tPush=null;
+    saveLocal();
+    if(!dbRef || !ready){ refreshBadge(); return; }
+    var up = diffUpdates(state, synced);
+    if(!up){ refreshBadge(); return; }
+    synced = applyUpdates(synced, up);
+    pendingWrites++;
+    refreshBadge();
+    dbRef.update(up).then(function(){
+      pendingWrites--;
+      confirmed = applyUpdates(confirmed, up); storeConfirmed();
+      setStatus("자동 저장됨(모든 기기에 반영) · " + nowKo());
+      refreshBadge();
+    }).catch(function(err){
+      pendingWrites--;
+      synced = clone(confirmed);   /* 다음 저장 때 다시 올리도록 되돌려 둡니다 */
+      setStatus("공용 저장소에 저장하지 못했습니다 — 이 기기에는 보관되어 있습니다 (" + ((err && err.code) || "오류") + ")");
+      setSync("off","● 저장 실패 · 이 기기에 보관 중");
+    });
+  }
+
+  /* "지금 저장" 버튼 — 기다리지 않고 바로 올립니다 */
   function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
-    lastSynced = stableStringify(state);
-    if(dbRef){
-      setStatus("저장 중…");
-      dbRef.set(state).then(function(){
-        setStatus("저장됨(모든 기기에 반영) · "+new Date().toLocaleString("ko-KR"));
-      }).catch(function(){
-        setStatus("이 기기에만 저장됨 · 인터넷 연결을 확인해 주세요");
-      });
-    } else {
-      setStatus("이 기기에만 저장됨 · "+new Date().toLocaleString("ko-KR"));
+    clearTimeout(tSave); tSave=null;
+    pushChanges();
+    if(!dbRef || !ready || !connected){
+      setStatus("지금은 공용 저장소에 연결되어 있지 않아 이 기기에 보관해 두었습니다. 연결되면 자동으로 올라갑니다.");
     }
   }
-  function queueSave(){ clearTimeout(tSave); tSave=setTimeout(save,350); }
 
-  /* 다른 기기/서버에서 받아온 내용을 화면에 반영합니다 */
-  function applyRemote(remote){
-    state = remote;
-    normalize(); fixShiftedDates(); applyConfirmed();
-    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
-    lastSynced = stableStringify(state);
-    titleIn.value = state.title || "유럽 출장 스케줄";
-    paintRange(); render();
+  /* 지금 글자를 입력하는 중인지 */
+  function isEditing(){
+    var a = document.activeElement;
+    if(!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    if(a.type==="file" || a.type==="checkbox") return false;
+    return !!(a.closest && a.closest("#days, .dochead"));
   }
+
+  /* 서버에서 받은 내용과 이 기기에서 아직 못 올린 변경을 합칩니다
+     (같은 날짜를 양쪽에서 고쳤다면 이 기기에서 고친 쪽이 남습니다) */
+  function mergeRemote(inc){
+    fillDayDefaults(inc);
+    var localUp = synced ? diffUpdates(state, synced) : null;
+    synced = clone(inc);
+    var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
+    var before = stableStringify(normAll(state));
+    state = next;
+    normalize(); fixShiftedDates(); applyConfirmed();
+    saveLocal();
+    if(stableStringify(normAll(state)) !== before){
+      titleIn.value = state.title || "유럽 출장 스케줄";
+      paintRange(); render();
+    }
+    if(diffUpdates(state, synced)) schedulePush(300);
+    return !!localUp;
+  }
+
+  /* 입력 칸에서 벗어나면, 기다리던 다른 기기의 변경을 반영합니다 */
+  document.addEventListener("focusout", function(){
+    setTimeout(function(){
+      if(pendingRemote && !isEditing()){
+        var p = pendingRemote; pendingRemote = null;
+        mergeRemote(p);
+        setStatus("다른 기기에서 바뀐 내용을 반영했습니다 · " + nowKo());
+      }
+    }, 60);
+  });
+  /* 앱을 전환하거나 창을 닫을 때는 기다리지 않고 바로 올립니다 */
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState==="hidden" && (tSave || tPush)){ clearTimeout(tSave); tSave=null; pushChanges(); }
+  });
+  window.addEventListener("pagehide", function(){
+    if(tSave || tPush){ clearTimeout(tSave); tSave=null; pushChanges(); }
+  });
 
   /* 공용 저장소(Firebase)와 연결합니다 — 처음 불러오기 + 이후 실시간 반영 */
   function initSync(){
-    if(!dbRef){ setStatus("동기화 기능을 불러오지 못했습니다 (이 기기에만 저장됩니다)."); return; }
+    confirmed = loadConfirmed();
+    synced = clone(confirmed);
+    if(!dbRef){ setStatus("동기화 기능을 불러오지 못했습니다 (이 기기에만 저장됩니다)."); refreshBadge(); return; }
+    refreshBadge();
+    rootDb.ref(".info/connected").on("value", function(s){
+      connected = (s.val() === true);
+      refreshBadge();
+    });
     dbRef.once("value").then(function(snap){
       var remote = snap.val();
+      ready = true;
       if(remote && remote.days){
-        applyRemote(remote);
-        setStatus("공용 저장소에서 최신 내용을 불러왔습니다 · "+new Date().toLocaleString("ko-KR"));
+        confirmed = fillDayDefaults(clone(remote)); storeConfirmed();
+        var kept = mergeRemote(remote);
+        setStatus(kept
+          ? "공용 저장소 내용을 불러오고, 이 기기에서 아직 올리지 못한 변경을 합쳐서 올렸습니다 · " + nowKo()
+          : "공용 저장소에서 최신 내용을 불러왔습니다 · " + nowKo());
       } else {
-        save(); /* 서버에 아직 아무 것도 없으면 지금 화면 내용을 올려서 시작합니다 */
+        synced = {days:{}};   /* 서버가 비어 있으면 지금 화면 내용을 올려서 시작합니다 */
+        pushChanges();
       }
+      refreshBadge();
       dbRef.on("value", function(snap2){
         var inc = snap2.val();
         if(!inc || !inc.days) return;
         fillDayDefaults(inc);
-        var incJson = stableStringify(inc);
-        if(incJson === lastSynced) return; /* 방금 이 화면에서 쓴 내용이 그대로 돌아온 경우 */
-        applyRemote(inc);
-        setStatus("다른 기기에서 바뀐 내용을 반영했습니다 · "+new Date().toLocaleString("ko-KR"));
+        if(connected && pendingWrites===0){ confirmed = clone(inc); storeConfirmed(); }
+        if(sameDoc(inc, synced)) return;            /* 방금 이 기기에서 올린 내용이 그대로 돌아온 경우 */
+        if(isEditing()){ pendingRemote = inc; return; }   /* 입력 중이면 칸에서 벗어난 뒤 반영 */
+        pendingRemote = null;
+        mergeRemote(inc);
+        setStatus("다른 기기에서 바뀐 내용을 반영했습니다 · " + nowKo());
       });
-    }).catch(function(){
-      setStatus("공용 저장소에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요 (지금은 이 기기에 저장된 내용을 보여드립니다).");
+    }).catch(function(err){
+      setStatus("공용 저장소에 연결하지 못했습니다 (" + ((err && err.code) || "오류") + "). 지금은 이 기기에 보관된 내용을 보여드립니다.");
+      setSync("off","● 연결 실패 · 이 기기에만 저장");
     });
   }
 
@@ -978,7 +1137,7 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
       });
     });
     if(state.title==="밀라노 출장 스케줄" || state.title==="밀라노 출장 스케쥴") state.title="유럽 출장 스케줄";
-    state.seedVersion=2; save();
+    state.seedVersion=2; saveLocalDraft();
   }
   /* 날짜가 하루 밀려 저장된 기존 데이터를 제자리로 되돌립니다 */
   function fixShiftedDates(){
@@ -1509,7 +1668,7 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
     state.dates=days(f,t);
     state.dates.forEach(function(k){ if(!state.days[k]) state.days[k]=blankDay(); });
     saveLocalDraft(); paintRange(); render();
-    setStatus("기간을 " + f + " ~ " + t + " 로 바꿨습니다. 적어둔 내용은 날짜별로 그대로 남아 있습니다. (아직 이 기기에만 저장됨 — 위 \"저장\" 버튼을 눌러 반영하세요)");
+    setStatus("기간을 " + f + " ~ " + t + " 로 바꿨습니다. 적어둔 내용은 날짜별로 그대로 남아 있습니다.");
   });
   var io=document.getElementById("io");
   function fillIO(){ io.value=JSON.stringify(state); }
@@ -1531,20 +1690,22 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
   document.getElementById("btnImport").addEventListener("click",function(){
     var t=io.value.trim();
     if(!t){ setStatus("불러올 내용이 비어 있습니다. 백업 글자를 먼저 붙여넣으세요."); return; }
+    if(!confirm("붙여넣은 내용으로 바꿉니다. 모든 기기에 자동으로 반영됩니다. 계속할까요?")) return;
     try{
       var next=JSON.parse(t);
       if(!next||!next.days) throw new Error("bad");
       state=next; normalize();
       titleIn.value=state.title||"";
-      saveLocalDraft(); paintRange(); render(); setStatus("불러왔습니다. (아직 이 기기에만 저장됨 — 위 \"저장\" 버튼을 눌러 반영하세요)");
+      saveLocalDraft(); paintRange(); render(); setStatus("불러왔습니다. 모든 기기에 반영됩니다.");
     }catch(e){ setStatus("형식이 맞지 않아 불러오지 못했습니다. 백업 글자 전체를 붙여넣었는지 확인해 주세요."); }
   });
   document.getElementById("btnReset").addEventListener("click",function(){
-    state=seed(); normalize(); titleIn.value=state.title; saveLocalDraft(); paintRange(); render(); setStatus("처음 상태로 되돌렸습니다. (아직 이 기기에만 저장됨 — 위 \"저장\" 버튼을 눌러 반영하세요)");
+    if(!confirm("모든 내용을 지웁니다. 자동 저장되어 다른 기기에서도 지워집니다. 계속할까요?")) return;
+    state=seed(); normalize(); titleIn.value=state.title; saveLocalDraft(); paintRange(); render(); setStatus("처음 상태로 되돌렸습니다.");
   });
 
   paintRange(); render();
-  setStatus(load()? "이 기기에 저장된 내용을 불러왔습니다." : "아직 저장된 내용이 없습니다. 입력 후 위 \"저장\" 버튼을 눌러주세요.");
+  setStatus("공용 저장소와 연결하는 중입니다…");
   initSync();
 })();
 </script>
