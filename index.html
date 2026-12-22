@@ -958,7 +958,7 @@ if(!window.__fbSource){
   var synced = null;      /* 서버에 있다고 알고 있는 내용 (방금 올린 것 포함) */
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1127,7 +1127,7 @@ if(!window.__fbSource){
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     var before = stableStringify(normAll(state));
     state = next;
-    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney();
     saveLocal();
     if(stableStringify(normAll(state)) !== before){
       titleIn.value = state.title || "도쿄 가족여행";
@@ -1312,6 +1312,25 @@ if(!window.__fbSource){
     return true;
   }
   seedStaySite();
+
+  /* 1/2 도쿄 디즈니씨 일정을 한 번만 넣습니다 (이후 고치거나 지운 내용은 다시 덮어쓰지 않습니다) */
+  var DISNEY = {id:"tds-20270102", day:"2027-01-02", blocks:[
+    {type:"tour", photos:["","",""], caps:["도쿄 디즈니씨","판타지 스프링스","메디테러니안 하버"]},
+    {type:"note", emph:true, txt:"🎟 티켓 구매 완료 — 입장할 때 티켓 QR(앱·메일)을 6명 것 모두 준비\n⏰ 개장 시간은 아직 미정 — 공식 앱에서 전날 꼭 확인\n📱 입장 후 도쿄 디즈니 리조트 앱에서 대기 시간 · 패스 확인"},
+    {type:"move", kind:"metro", txt:"아야세 → 마이하마 (지요다선 → 히비야선 → JR 게이요선)", label:"지요다·히비야·게이요", stops:"아야세 (지요다선) » 기타센주 (히비야선 환승) » 핫초보리 (JR 게이요선 환승) » 마이하마 » 디즈니 리조트 라인 → 도쿄디즈니씨역"}
+  ]};
+  function seedDisney(){
+    if(state.disneySeedId === DISNEY.id) return false;
+    if(state.days[DISNEY.day] || state.dates.indexOf(DISNEY.day)!==-1){
+      if(!state.days[DISNEY.day]) state.days[DISNEY.day]=blankDay();
+      var blocks=state.days[DISNEY.day].blocks;
+      var exists=blocks.some(function(b){ return b.type==="tour" && b.caps && b.caps.join("").indexOf("디즈니씨")!==-1; });
+      if(!exists) DISNEY.blocks.forEach(function(nb){ blocks.push(JSON.parse(JSON.stringify(nb))); });
+    }
+    state.disneySeedId = DISNEY.id;
+    return true;
+  }
+  seedDisney();
 
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
