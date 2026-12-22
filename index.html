@@ -287,6 +287,14 @@ body{
 .pinfo .row svg{width:15px; height:15px; flex:none; margin-top:3px; color:var(--red)}
 .pinfo .row .rowsp{width:15px; height:15px; flex:none}
 .pinfo .resv{color:var(--red); font-size:14px; font-weight:700}
+.siterow{display:flex; flex-direction:column; align-items:flex-start; gap:3px; margin-top:6px}
+.sitebtn{
+  display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:999px;
+  background:var(--red); color:#fff; font-size:13px; font-weight:700; text-decoration:none;
+}
+.sitebtn:hover{opacity:.9}
+.sitebtn.off{display:none}
+.pinfo .siteurl{font-size:11px; color:var(--ph)}
 .qrbox{text-align:center}
 .qrbox canvas{display:block; margin:0 auto; border-radius:8px; background:#fff}
 .qrbox .empty{
@@ -381,6 +389,7 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:10px; borde
 @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
 @media print{
   body{background:#fff}
+  .pinfo .siteurl{display:none}
   .sheet{max-width:none; padding:0}
   .hero{box-shadow:none; padding:18px 14px 30px}
   .hero-sun{width:70px; height:70px}
@@ -949,7 +958,7 @@ if(!window.__fbSource){
   var synced = null;      /* 서버에 있다고 알고 있는 내용 (방금 올린 것 포함) */
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1118,7 +1127,7 @@ if(!window.__fbSource){
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     var before = stableStringify(normAll(state));
     state = next;
-    normalize(); applyForcedRange(); migrateTitle(); seedFlights();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite();
     saveLocal();
     if(stableStringify(normAll(state)) !== before){
       titleIn.value = state.title || "도쿄 가족여행";
@@ -1267,6 +1276,42 @@ if(!window.__fbSource){
     return true;
   }
   seedFlights();
+
+  /* 숙소 정보를 12/31(체크인 날)에 한 번만 넣습니다. 이후 고치거나 지운 내용은 다시 덮어쓰지 않습니다. */
+  var STAY = {id:"ayase-riogrande-1f", day:"2026-12-31", b:{
+    type:"place", en:"Airbnb · リオグランデ綾瀬 1階", ko:"아야세 숙소 (리오그란데 아야세 1층)",
+    addr:"〒120-0005 東京都足立区綾瀬5-15-9 リオグランデ綾瀬1階\n5-15-9 Ayase, Adachi City, Tokyo 120-0005",
+    tel:"", resv:"체크인 16:30", cap:"찾아가는법", photos:["",""],
+    url:"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("東京都足立区綾瀬5-15-9 リオグランデ綾瀬")
+  }};
+  function seedStay(){
+    if(state.staySeedId === STAY.id) return false;
+    if(!state.days[STAY.day]) state.days[STAY.day]=blankDay();
+    var blocks=state.days[STAY.day].blocks;
+    var exists=blocks.some(function(b){ return b.type==="place" && b.addr && b.addr.indexOf("5-15-9")!==-1; });
+    if(!exists){
+      var at=0;   /* 항공편·열차·이동 다음에 넣습니다 */
+      for(var i=0;i<blocks.length;i++){ if(blocks[i].type==="flight"||blocks[i].type==="move") at=i+1; }
+      blocks.splice(at,0,JSON.parse(JSON.stringify(STAY.b)));
+    }
+    state.staySeedId = STAY.id;
+    return true;
+  }
+  seedStay();
+
+  /* 아야세 숙소 칸에 에어비앤비 링크를 한 번만 넣습니다 */
+  var STAY_SITE = {id:"ayase-airbnb-link", url:"https://www.airbnb.com/l/ijay8KVP?s=67&unique_share_id=0ad837c5-c13a-46ba-84ee-216aa6b5a535"};
+  function seedStaySite(){
+    if(state.staySiteId === STAY_SITE.id) return false;
+    Object.keys(state.days).forEach(function(k){
+      (state.days[k].blocks||[]).forEach(function(b){
+        if(b.type==="place" && b.addr && b.addr.indexOf("5-15-9")!==-1 && !b.site) b.site = STAY_SITE.url;
+      });
+    });
+    state.staySiteId = STAY_SITE.id;
+    return true;
+  }
+  seedStaySite();
 
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
@@ -1462,6 +1507,19 @@ if(!window.__fbSource){
     r2.appendChild(inp("", b.tel, "전화번호", function(v){ b.tel=v; }));
     info.appendChild(r2);
     info.appendChild(inp("resv", b.resv, "예약번호 · 체크인 시간 · 출입 비밀번호", function(v){ b.resv=v; }));
+    /* 숙소 · 장소 페이지 링크 (에어비앤비 등) — 버튼을 누르면 새 창으로 열립니다 */
+    var siteRow=E("div","siterow");
+    var siteBtn=document.createElement("a"); siteBtn.className="sitebtn"; siteBtn.target="_blank"; siteBtn.rel="noopener noreferrer";
+    function refreshSite(){
+      var u=(b.site||"").trim();
+      siteBtn.textContent = /airbnb\./i.test(u) ? "🏠 에어비앤비에서 숙소 정보 보기" : "🔗 숙소 · 장소 페이지 열기";
+      if(u){ siteBtn.href=u; siteBtn.classList.remove("off"); } else { siteBtn.removeAttribute("href"); siteBtn.classList.add("off"); }
+      siteBtn.hidden = !u;
+    }
+    siteRow.appendChild(siteBtn);
+    siteRow.appendChild(inp("siteurl", b.site, "숙소 · 장소 페이지 링크 (에어비앤비 등)", function(v){ b.site=v; refreshSite(); }));
+    refreshSite();
+    info.appendChild(siteRow);
     p.appendChild(info);
 
     var q=E("div","qrbox");
