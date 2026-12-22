@@ -415,7 +415,6 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:10px; borde
     </div>
     <div class="metabar">
       <span class="syncbadge wait" id="syncBadge">● 공용 저장소 연결 중…</span>
-      <button class="ghost" id="btnSave">지금 저장</button>
       <button class="ghost" id="btnPrint">인쇄 · PDF</button>
     </div>
   </header>
@@ -1102,14 +1101,14 @@ if(!window.__fbSource){
     savedHashes = null;
     synced = clone(inc);
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
-    var before = stableStringify(normAll(state));
     state = next;
     normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney();
     saveLocal();
-    if(stableStringify(normAll(state)) !== before){
-      titleIn.value = state.title || "도쿄 가족여행";
-      paintRange(); render();
-    }
+    /* state 를 새 객체로 바꿨으므로 화면도 항상 새로 그려야 합니다.
+       (내용이 같다고 다시 그리지 않으면, 화면의 입력칸·사진칸이 버려진 옛 객체를 가리켜
+        그 뒤에 넣은 사진·글자가 저장되지 않고 새로고침하면 사라집니다) */
+    titleIn.value = state.title || "도쿄 가족여행";
+    paintRange(); render();
     if(diffUpdates(state, synced)) schedulePush(300);
     return !!localUp;
   }
@@ -1820,7 +1819,6 @@ if(!window.__fbSource){
 
   document.getElementById("btnPrint").addEventListener("click",function(){ window.print(); });
 
-  document.getElementById("btnSave").addEventListener("click",function(){ save(); });
 
   paintRange(); render();
   setStatus("공용 저장소와 연결하는 중입니다…");
