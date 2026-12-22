@@ -4,235 +4,304 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#E9E9E6">
+<meta name="theme-color" content="#2B3F7A">
 <style>
 :root{color-scheme:light dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;font:14px/1.5 system-ui,sans-serif;background:#f7f7f5}
 img{max-width:100%}[hidden]{display:none!important}
 </style>
-<title>유럽 출장 스케줄</title>
+<title>도쿄 가족여행</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
+/* ===== 도쿄 가족여행 — 와시(和紙) 종이 · 남색(藍) · 주홍(朱) · 벚꽃 · 말차 ===== */
 :root{
-  --page:#E9E9E6; --sheet:#FFFFFF; --band:#F0F1F2; --band-2:#F7F7F6;
-  --ink:#111111; --ink-2:#161616; --ink-3:#2B2B2B; --ph:#6F6F6F;
-  --rule:#161616; --line:#DDDEDD; --line-2:#EBECEB;
-  --blue:#173C86; --red:#B81C1C;
-  --chain:#173C86; --chain-field:rgba(0,0,0,.28);
-  --flight-bg:#E9F1FB; --flight-line:#C9DCF2;
-  --oat-bg:#F3ECDD; --oat-line:#E3D6BE;
-  --sea-bg:#E4F3EC; --sea-line:#BFE0D1;
-  --memo-emph:#1B7A3D;
-  --shadow:0 1px 2px rgba(0,0,0,.05), 0 10px 24px rgba(0,0,0,.06);
-  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
-  --display:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --page:#FFFFFF; --sheet:#FFFFFF; --band:#F4F1EC; --band-2:#F9F7F3;
+  --ink:#2A231F; --ink-2:#51473F; --ink-3:#6B6058; --ph:#A0948A;
+  --rule:#2B3F7A; --line:#E4DED5; --line-2:#ECE7E0;
+  --blue:#2B3F7A; --red:#D6452A;
+  --sakura:#F6D3D6; --sakura-ink:#B23A4E; --matcha:#5E7F35; --mustard:#E2A232;
+  --chain:#2B3F7A; --chain-field:rgba(0,0,0,.22);
+  --flight-bg:#EEF1FA; --flight-line:#CBD3EC;
+  --oat-bg:#EEF3E4; --oat-line:#CFDDB8;
+  --sea-bg:#EEF3E4; --sea-line:#CFDDB8;
+  --memo-emph:#D6452A;
+  --shadow:0 1px 2px rgba(60,40,20,.05), 0 12px 30px rgba(60,40,20,.08);
+  --card-shadow:0 1px 0 rgba(60,40,20,.04), 0 6px 18px rgba(60,40,20,.06);
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"Zen Maru Gothic","Noto Sans KR",ui-rounded,system-ui,sans-serif;
+  --display:"Jua","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --jp:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --page:#0C0D0E; --sheet:#171A1C; --band:#1F2326; --band-2:#1B1F21;
-    --ink:#F1F3F3; --ink-2:#E6E9E9; --ink-3:#D2D6D7; --ph:#8C9396;
-    --rule:#C9CFD1; --line:#2A3033; --line-2:#232829;
-    --blue:#7FA9F0; --red:#F0796F;
-    --chain:#23539F; --chain-field:rgba(0,0,0,.32);
-    --flight-bg:#15222F; --flight-line:#27384A;
-    --oat-bg:#2B2620; --oat-line:#3E362C;
-    --sea-bg:#14241E; --sea-line:#274236;
-    --memo-emph:#6FCF8F;
-    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 24px rgba(0,0,0,.35);
+    --page:#121019; --sheet:#1B1822; --band:#26222E; --band-2:#201C28;
+    --ink:#F4EEE7; --ink-2:#DCD3CA; --ink-3:#BDB3A9; --ph:#8E857C;
+    --rule:#9FB2EC; --line:#352F3D; --line-2:#2B2633;
+    --blue:#9FB2EC; --red:#F2846A;
+    --sakura:#4A2A33; --sakura-ink:#F5B3C0; --matcha:#A8C97A; --mustard:#F0C062;
+    --chain:#2E4482; --chain-field:rgba(0,0,0,.3);
+    --flight-bg:#1F2438; --flight-line:#323A57;
+    --oat-bg:#1F2A1C; --oat-line:#33452D;
+    --sea-bg:#1F2A1C; --sea-line:#33452D;
+    --memo-emph:#F2846A;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.35);
+    --card-shadow:0 1px 0 rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
   }
 }
 :root[data-theme="dark"]{
-  --page:#0C0D0E; --sheet:#171A1C; --band:#1F2326; --band-2:#1B1F21;
-  --ink:#F1F3F3; --ink-2:#E6E9E9; --ink-3:#D2D6D7; --ph:#8C9396;
-  --rule:#C9CFD1; --line:#2A3033; --line-2:#232829;
-  --blue:#7FA9F0; --red:#F0796F;
-  --chain:#23539F; --chain-field:rgba(0,0,0,.32);
-  --flight-bg:#15222F; --flight-line:#27384A;
-  --oat-bg:#2B2620; --oat-line:#3E362C;
-  --sea-bg:#14241E; --sea-line:#274236;
-  --memo-emph:#6FCF8F;
-  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 24px rgba(0,0,0,.35);
+  --page:#121019; --sheet:#1B1822; --band:#26222E; --band-2:#201C28;
+  --ink:#F4EEE7; --ink-2:#DCD3CA; --ink-3:#BDB3A9; --ph:#8E857C;
+  --rule:#9FB2EC; --line:#352F3D; --line-2:#2B2633;
+  --blue:#9FB2EC; --red:#F2846A;
+  --sakura:#4A2A33; --sakura-ink:#F5B3C0; --matcha:#A8C97A; --mustard:#F0C062;
+  --chain:#2E4482; --chain-field:rgba(0,0,0,.3);
+  --flight-bg:#1F2438; --flight-line:#323A57;
+  --oat-bg:#1F2A1C; --oat-line:#33452D;
+  --sea-bg:#1F2A1C; --sea-line:#33452D;
+  --memo-emph:#F2846A;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.35);
+  --card-shadow:0 1px 0 rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
 }
 *{box-sizing:border-box}
 input,textarea,select,button{min-width:0; max-width:100%; font-family:inherit; color:inherit}
-body{margin:0; background:var(--page); color:var(--ink); font-family:var(--sans); font-size:15.5px; line-height:1.5; -webkit-text-size-adjust:100%}
-.sheet{max-width:860px; margin:0 auto; background:var(--sheet); box-shadow:var(--shadow); padding:0 22px 40px}
-@media (max-width:640px){ .sheet{padding:0 14px 32px} }
+body{
+  margin:0; color:var(--ink); font-family:var(--sans); font-size:15.5px; line-height:1.55; -webkit-text-size-adjust:100%;
+  background:var(--page);
+}
+.sheet{max-width:880px; margin:0 auto; padding:18px 18px 48px}
+@media (max-width:640px){ .sheet{padding:10px 10px 32px} }
 
-/* ---------- document head ---------- */
-.dochead{padding:26px 0 14px; text-align:center; position:relative}
+/* ---------- 표지 (hero) ---------- */
+.dochead{text-align:center; position:relative}
+.hero{
+  position:relative; overflow:hidden; border-radius:22px; color:#FFF8EE;
+  padding:34px 20px 46px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0) 60%, rgba(0,0,0,.08)),
+    linear-gradient(160deg, #22356B 0%, #2B3F7A 45%, #3B4E8C 100%);
+  box-shadow:var(--shadow);
+}
+.hero::after{   /* 세이가이하(青海波) 물결 무늬 */
+  content:""; position:absolute; left:0; right:0; bottom:0; height:34px; pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 100%, transparent 0 5px, rgba(255,255,255,.22) 5px 6.5px, transparent 6.5px 10px, rgba(255,255,255,.22) 10px 11.5px, transparent 11.5px 15px, rgba(255,255,255,.22) 15px 16.5px, transparent 16.5px) 0 0/34px 17px,
+    radial-gradient(circle at 50% 100%, transparent 0 5px, rgba(255,255,255,.22) 5px 6.5px, transparent 6.5px 10px, rgba(255,255,255,.22) 10px 11.5px, transparent 11.5px 15px, rgba(255,255,255,.22) 15px 16.5px, transparent 16.5px) 17px 8.5px/34px 17px;
+  -webkit-mask:linear-gradient(180deg, transparent, #000 40%); mask:linear-gradient(180deg, transparent, #000 40%);
+}
+.hero-sun{
+  position:absolute; width:120px; height:120px; border-radius:50%; right:7%; top:-26px;
+  background:radial-gradient(circle at 40% 40%, #F06A4A, #D6452A 70%);
+  box-shadow:0 0 0 14px rgba(214,69,42,.12), 0 0 0 30px rgba(214,69,42,.06);
+}
+.hero-fuji{position:absolute; left:-10px; bottom:18px; width:300px; height:auto; opacity:.22; pointer-events:none}
+.hero-kicker{
+  position:relative; margin:0 0 8px; font-family:var(--jp); font-weight:700; font-size:12px; letter-spacing:.32em; color:#F6D3D6;
+}
 .dochead h1{
-  margin:0; font-family:var(--display); font-size:clamp(30px,6vw,42px); font-weight:700;
-  letter-spacing:.14em; line-height:1.1; text-wrap:balance;
+  position:relative; margin:0; font-family:var(--display); font-size:clamp(34px,7.5vw,54px); font-weight:400;
+  letter-spacing:.04em; line-height:1.1;
 }
 .dochead h1 input{
-  width:100%; border:0; background:transparent; text-align:center; font:inherit; letter-spacing:inherit;
+  width:100%; border:0; background:transparent; text-align:center; font:inherit; letter-spacing:inherit; color:#FFFCF6;
+  text-shadow:0 2px 0 rgba(0,0,0,.12);
 }
+.dochead h1 input:focus-visible{outline:2px dashed rgba(255,255,255,.6); outline-offset:4px}
+.hero-jp{position:relative; margin:8px 0 0; font-family:var(--jp); font-size:15px; font-weight:500; letter-spacing:.18em; color:rgba(255,248,238,.85)}
 .dochead .range{
-  margin:4px 0 0; font-family:var(--mono); font-size:13px; font-weight:600;
-  letter-spacing:.22em; color:var(--ink-2);
+  position:relative; display:inline-block; margin:14px 0 0; padding:5px 14px; border-radius:999px;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25);
+  font-family:var(--jp); font-size:13px; font-weight:700; letter-spacing:.12em; color:#FFF8EE;
+}
+@media (max-width:640px){
+  .hero{padding:28px 14px 40px; border-radius:18px}
+  .hero-sun{width:84px; height:84px; right:4%; top:-20px}
+  .hero-fuji{width:200px; bottom:14px}
 }
 .metabar{
   display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:center;
-  margin-top:14px; padding:9px 12px; border-top:1px solid var(--line-2); border-bottom:1px solid var(--line-2);
+  margin:14px 0 4px; padding:8px 10px;
 }
 .ghost{
-  appearance:none; border:1px solid var(--line); background:transparent; color:var(--ink-2);
-  border-radius:7px; font-size:12.5px; font-weight:600; padding:5px 11px; cursor:pointer;
+  appearance:none; border:1px solid var(--line); background:var(--sheet); color:var(--ink-2);
+  border-radius:999px; font-size:12.5px; font-weight:700; padding:6px 14px; cursor:pointer;
 }
-.ghost:hover{border-color:var(--ink-3); color:var(--ink)}
+.ghost:hover{border-color:var(--red); color:var(--red)}
 .ghost:focus-visible{outline:2px solid var(--blue); outline-offset:2px}
-.ghost.primary{background:var(--blue); border-color:var(--blue); color:#fff}
-.ghost.primary:hover{background:var(--blue); border-color:var(--blue); color:#fff; opacity:.9}
-.syncbadge{font-size:12px; font-weight:600; color:var(--ph); padding:3px 4px; white-space:nowrap}
-.syncbadge.ok{color:var(--memo-emph)}
+.ghost.primary{background:var(--red); border-color:var(--red); color:#fff}
+.syncbadge{font-size:12px; font-weight:700; color:var(--ph); padding:4px 10px; white-space:nowrap; border-radius:999px; background:var(--band-2)}
+.syncbadge.ok{color:var(--matcha)}
 .syncbadge.off{color:var(--red)}
 
-/* ---------- day ---------- */
-.day{margin-top:30px}
-.dayhead{display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; border-bottom:2.5px solid var(--rule); padding-bottom:5px}
-.bigdate{font-family:var(--display); font-size:33px; font-weight:700; line-height:1; letter-spacing:-.01em; font-variant-numeric:tabular-nums; min-width:0}
-.bigdate.range{font-size:22px; word-break:keep-all}
-.rangeset{display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--ph); margin-bottom:5px}
-.rangeend{border:1px solid var(--line); border-radius:5px; background:transparent; color:var(--ink-2); font-size:11px; padding:2px 4px; font-family:var(--sans)}
-.dow{font-family:var(--display); font-size:18px; font-weight:500; line-height:1.6; letter-spacing:.02em}
-.dayhead .today{
-  font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; color:#fff; background:var(--blue);
-  border-radius:3px; padding:2px 6px; margin-bottom:5px;
+/* ---------- 날짜 카드 ---------- */
+.day{
+  margin-top:22px; background:var(--sheet); border:1px solid var(--line-2); border-radius:20px;
+  padding:16px 18px 16px; box-shadow:var(--card-shadow);
 }
-.wxwrap{margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding-bottom:3px}
-.wx{display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--ink-2); white-space:nowrap}
-.wx .t{font-family:var(--mono); font-weight:600; font-variant-numeric:tabular-nums}
+@media (max-width:640px){ .day{padding:12px 12px 12px; border-radius:16px; margin-top:16px} }
+.dayhead{display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; border-bottom:2px dashed var(--line); padding-bottom:12px}
+.daybadge{
+  font-family:var(--display); font-size:15px; letter-spacing:.04em; color:#fff; background:var(--red);
+  border-radius:12px 12px 12px 4px; padding:5px 11px 4px; line-height:1.2; white-space:nowrap;
+}
+.bigdate{font-family:var(--display); font-size:34px; font-weight:400; line-height:1; letter-spacing:.01em; color:var(--blue); font-variant-numeric:tabular-nums; min-width:0}
+.bigdate.range{font-size:23px; word-break:keep-all}
+.dow{display:flex; flex-direction:column; line-height:1.15}
+.dow .ko{font-family:var(--display); font-size:17px; font-weight:400; color:var(--ink)}
+.dow .jp{font-family:var(--jp); font-size:11.5px; font-weight:700; color:var(--ph); letter-spacing:.08em}
+.holi{
+  font-family:var(--jp); font-size:12px; font-weight:700; color:var(--sakura-ink); background:var(--sakura);
+  border-radius:999px; padding:4px 10px; white-space:nowrap;
+}
+.rangeset{display:inline-flex; align-items:center; gap:5px; font-size:11px; color:var(--ph)}
+.rangeend{border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--ink-2); font-size:11px; padding:2px 5px; font-family:var(--sans)}
+.dayhead .today{
+  font-family:var(--display); font-size:13px; color:#fff; background:var(--matcha);
+  border-radius:999px; padding:3px 10px;
+}
+.wxwrap{margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px}
+.wx{display:flex; align-items:center; gap:4px; font-size:12.5px; color:var(--ink-2); white-space:nowrap; background:var(--band-2); border-radius:999px; padding:3px 10px}
+.wx .t{font-family:var(--jp); font-weight:700; font-variant-numeric:tabular-nums}
 .wx .t.lo{color:var(--blue)} .wx .t.hi{color:var(--red)}
-.wx input.deg{width:30px; border:0; background:transparent; text-align:right; font:inherit; color:inherit}
-.wx input.city{width:56px; border:0; background:transparent; font-size:12.5px; color:var(--ink-2)}
+.wx input.deg{width:28px; border:0; background:transparent; text-align:right; font:inherit; color:inherit}
+.wx input.city{width:52px; border:0; background:transparent; font-size:12.5px; color:var(--ink-2)}
 .wx select.ic{appearance:none; border:0; background:transparent; width:26px; cursor:pointer; color:transparent; position:absolute; inset:0; opacity:0}
-.wx .icbox{position:relative; width:24px; height:22px; color:var(--ink-2); display:flex; align-items:center; justify-content:center}
-.wx .icbox svg{width:22px; height:22px}
+.wx .icbox{position:relative; width:24px; height:22px; color:var(--mustard); display:flex; align-items:center; justify-content:center}
+.wx .icbox svg{width:21px; height:21px}
 .wx .x{border:0;background:transparent;color:var(--ink-3);cursor:pointer;font-size:13px;line-height:1;opacity:.5;padding:0 2px}
 .wx .x:hover{opacity:1; color:var(--red)}
-.addwx{border:0; background:transparent; color:var(--ink-2); font-size:12px; cursor:pointer; padding:2px 4px}
-.addwx:hover{color:var(--blue)}
-.dayx{border:0; background:transparent; color:var(--ph); cursor:pointer; font-size:12px; padding:2px 5px; margin-bottom:6px; border-radius:4px}
+.addwx{border:0; background:transparent; color:var(--ink-3); font-size:12px; font-weight:600; cursor:pointer; padding:2px 4px}
+.addwx:hover{color:var(--red)}
+.dayx{border:0; background:transparent; color:var(--ph); cursor:pointer; font-size:12px; padding:3px 7px; border-radius:8px}
 .dayx:hover{color:var(--red); background:var(--band)}
-.dayfold{border:0; background:transparent; color:var(--ink-2); cursor:pointer; font-size:15px; line-height:1; padding:4px 7px; margin-bottom:4px; border-radius:5px}
+.dayfold{border:0; background:var(--band-2); color:var(--ink-3); cursor:pointer; font-size:12px; line-height:1; padding:7px 8px; border-radius:10px}
 .dayfold:hover{background:var(--band); color:var(--ink)}
-.collapsedbar{margin-top:14px}
+.collapsedbar{margin-top:16px}
 .collapsedbtn{
   display:flex; align-items:center; gap:6px; width:100%;
-  border:1px dashed var(--line); background:transparent; color:var(--ph);
-  border-radius:8px; padding:9px 12px; font-size:13px; font-weight:600; font-family:var(--sans); cursor:pointer;
+  border:1.5px dashed var(--line); background:var(--sheet); color:var(--ink-3);
+  border-radius:16px; padding:11px 14px; font-size:14px; font-family:var(--display); cursor:pointer;
 }
-.collapsedbtn:hover{border-color:var(--ink-3); color:var(--ink-2); background:var(--band)}
+.collapsedbtn:hover{border-color:var(--red); color:var(--red)}
 
-/* ---------- blocks ---------- */
-.blk{position:relative; margin-top:10px; break-inside:avoid}
+/* ---------- 항목 공통 ---------- */
+.blk{position:relative; margin-top:12px; break-inside:avoid}
 .blktools{
-  position:absolute; top:2px; right:2px; display:flex; gap:1px; opacity:0; transition:opacity .12s;
-  background:transparent; border-radius:6px; z-index:2;
+  position:absolute; top:4px; right:4px; display:flex; gap:1px; opacity:0; transition:opacity .12s;
+  background:var(--sheet); border-radius:8px; z-index:2; box-shadow:0 1px 4px rgba(0,0,0,.08);
 }
 .blk:hover .blktools, .blk:focus-within .blktools{opacity:1}
 .blktools button{
   appearance:none; border:0; background:transparent; color:var(--ink-3); cursor:pointer;
-  font-size:12px; line-height:1; padding:4px 5px; border-radius:4px;
+  font-size:12px; line-height:1; padding:5px 6px; border-radius:6px;
 }
 @media (hover:hover){
   .blktools button:hover{background:var(--band); color:var(--ink)}
   .blktools button.rm:hover{color:var(--red)}
 }
 @media (max-width:640px){
-  .blktools{opacity:1}
-  .blktools button{color:var(--ph); opacity:.55}
+  .blktools{opacity:1; background:transparent; box-shadow:none}
+  .blktools button{color:var(--ph); opacity:.6}
 }
 
-/* flight */
-.flight{background:var(--flight-bg); border-radius:6px; padding:12px 14px; display:grid; grid-template-columns:1fr 30px 1fr 1.2fr; gap:6px 11px; align-items:center}
+/* 항공편 — 탑승권 느낌 */
+.flight{
+  position:relative; background:transparent; border:1.5px solid var(--flight-line); border-radius:16px;
+  padding:14px 16px; display:grid; grid-template-columns:1fr 34px 1fr 1.25fr; gap:6px 12px; align-items:center;
+}
 .flight .port{text-align:center; min-width:0}
-.flight .ap{border:0; background:transparent; width:100%; text-align:center; font-size:16px; font-weight:700; letter-spacing:.04em; resize:none; overflow:hidden; line-height:1.3; font-family:var(--sans)}
-.flight .tmrow{display:flex; align-items:baseline; justify-content:center; gap:4px; color:var(--blue); font-family:var(--mono); font-weight:600; font-size:14.5px}
-.flight .dpfx{font-size:12.5px}
+.flight .ap{border:0; background:transparent; width:100%; text-align:center; font-family:var(--display); font-size:18px; font-weight:400; letter-spacing:.02em; resize:none; overflow:hidden; line-height:1.3; color:var(--ink)}
+.flight .tmrow{display:flex; align-items:baseline; justify-content:center; gap:4px; color:var(--blue); font-family:var(--jp); font-weight:700; font-size:15px}
+.flight .dpfx{font-size:12px}
 .flight .tm{border:0; background:transparent; width:62px; flex:none; text-align:center; font:inherit; color:inherit; font-variant-numeric:tabular-nums}
-.flight .tag{font-size:12px}
-.flight .term{display:flex; align-items:center; justify-content:center; gap:4px; font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--ink-2); text-transform:uppercase}
+.flight .tag{font-size:12px; font-family:var(--sans)}
+.flight .term{display:flex; align-items:center; justify-content:center; gap:4px; font-family:var(--jp); font-size:11px; letter-spacing:.08em; color:var(--ink-3); text-transform:uppercase}
 .flight .term input{border:0; background:transparent; width:42px; font:inherit; color:var(--ink-2); text-align:left}
-.flight .plane{display:flex; align-items:center; justify-content:center; color:var(--ink)}
-.flight .plane svg{width:30px; height:18px}  /* viewBox 40x24 과 같은 비율 */
-.flight .meta{border-left:1px solid var(--flight-line); padding-left:12px; min-width:0}
+.flight .plane{display:flex; align-items:center; justify-content:center; color:var(--red)}
+.flight .plane svg{width:32px; height:19px}
+.flight .meta{border-left:2px dashed var(--flight-line); padding-left:14px; min-width:0}
 .flight .meta input, .flight .meta textarea{border:0; background:transparent; width:100%; font-size:13px; resize:none; overflow:hidden; line-height:1.45; font-family:var(--sans)}
-.flight .meta .no{font-family:var(--mono); font-weight:600; font-size:13.5px}
+.flight .meta .no{font-family:var(--jp); font-weight:700; font-size:14px; color:var(--blue)}
 .flight .meta .dur{color:var(--ink-2); font-size:13px}
 
-/* 열차 · 장거리 버스 (항공편 양식 재사용, 오트밀 배경 + 여백만 축소해 컴팩트하게) */
-.flight.altmode{background:var(--oat-bg); padding:7px 10px; gap:3px 8px}
-.flight.altmode .plane svg{width:24px; height:15px}
-.flight.altmode .meta{padding-left:9px; border-left-color:var(--oat-line)}
-.flight.altmode .term{margin-top:-1px}
-.flight.altmode.ferry{background:var(--sea-bg)}
-.flight.altmode.ferry .meta{border-left-color:var(--sea-line)}
-.nextday{display:inline-flex; align-items:center; gap:3px; font-size:11.5px; color:var(--ink-2); cursor:pointer; font-family:var(--sans)}
-.nextday input{accent-color:var(--blue)}
+/* 열차 (스카이라이너 · JR 등) — 말차색, 조금 더 작게 */
+.flight.altmode{background:transparent; border:1.5px solid var(--oat-line); padding:9px 12px; gap:3px 9px; border-radius:14px}
+.flight.altmode .plane{color:var(--matcha)}
+.flight.altmode .plane svg{width:24px; height:24px}
+.flight.altmode .ap{font-size:16px}
+.flight.altmode .meta{padding-left:11px; border-left-color:var(--oat-line)}
+.flight.altmode .tmrow{color:var(--matcha)}
+.flight.altmode .meta .no{color:var(--matcha)}
+.nextday{display:inline-flex; align-items:center; gap:3px; font-size:11.5px; color:var(--ink-3); cursor:pointer; font-family:var(--sans)}
+.nextday input{accent-color:var(--red)}
 @media (max-width:700px){
-  .flight{grid-template-columns:1fr 30px 1fr; }
-  .flight .meta{grid-column:1 / -1; border-left:0; border-top:1px solid var(--flight-line); padding:8px 0 0; margin-top:2px}
+  .flight{grid-template-columns:1fr 34px 1fr}
+  .flight .meta{grid-column:1 / -1; border-left:0; border-top:2px dashed var(--flight-line); padding:9px 0 0; margin-top:2px}
   .flight.altmode .meta{border-top-color:var(--oat-line)}
-  .flight.altmode.ferry .meta{border-top-color:var(--sea-line)}
+}
+@media (max-width:640px){
+  .flight, .flight.altmode{padding:26px 10px 12px; gap:4px 6px; grid-template-columns:1fr 26px 1fr}
+  .flight .tmrow{gap:3px; font-size:14px}
+  .flight .tm{width:48px}
+  .flight .tag{white-space:nowrap; font-size:11px}
+  .flight .dpfx{font-size:11px}
+  .flight .plane svg{width:24px; height:15px}
+  .move{padding-top:10px}
+  .place{padding-top:26px}
 }
 
-/* move / transit */
-.move{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:4px 2px}
-.move .ic{flex:none; color:var(--ink-2); display:flex; align-items:center}
-.move .ic svg{width:20px; height:20px}
+/* 이동 · 경로 */
+.move{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:8px 10px; background:var(--band-2); border-radius:14px}
+.move .ic{flex:none; color:var(--blue); display:flex; align-items:center; width:30px; height:30px; justify-content:center; background:var(--sheet); border-radius:50%; border:1px solid var(--line-2)}
+.move .ic svg{width:18px; height:18px}
 .move .txt{flex:1 1 220px; border:0; background:transparent; font-size:15px}
-.move select.kind{appearance:none; border:1px solid var(--line); border-radius:6px; background:transparent; font-size:12px; color:var(--ink-2); padding:3px 7px; cursor:pointer}
-.chain{margin-top:6px; border-radius:5px; padding:9px 12px; background:var(--chain); color:#FFFFFF; font-size:13.5px; line-height:1.85; letter-spacing:.01em; width:100%}
+.move select.kind, .move button.kind{appearance:none; border:1px solid var(--line); border-radius:999px; background:var(--sheet); font-size:12px; color:var(--ink-2); padding:4px 10px; cursor:pointer}
+.chain{margin-top:6px; border-radius:12px; padding:10px 13px; background:var(--chain); color:#FFFFFF; font-size:13.5px; line-height:1.85; letter-spacing:.01em; width:100%}
 .chain .sep{opacity:.65; padding:0 5px; font-weight:700}
 .chain textarea{width:100%; border:0; background:transparent; color:#FFFFFF; font:inherit; resize:none; line-height:1.7}
-.chain textarea::placeholder{color:rgba(255,255,255,.82); opacity:1}
-.chain .lab{display:flex; align-items:center; gap:9px; margin-bottom:6px; font-size:12px; letter-spacing:.01em; color:#FFFFFF}
-.chain .lab input{border:1px solid rgba(255,255,255,.45); background:var(--chain-field); color:#FFFFFF; border-radius:4px; padding:3px 8px; width:112px; font:inherit; text-align:center}
+.chain textarea::placeholder{color:rgba(255,255,255,.8); opacity:1}
+.chain .lab{display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin-bottom:6px; font-size:12px; color:#FFFFFF}
+.chain .lab input{border:1px solid rgba(255,255,255,.45); background:var(--chain-field); color:#FFFFFF; border-radius:999px; padding:3px 10px; width:120px; font:inherit; text-align:center}
 .chain .lab input::placeholder{color:rgba(255,255,255,.85); opacity:1}
-.chainview{display:flex; flex-wrap:wrap; align-items:baseline}
 
-/* place / stay */
-.place{display:grid; grid-template-columns:236px minmax(0,1fr) 104px; gap:18px; align-items:center; padding:14px 2px; border-top:1px solid var(--line-2)}
+/* 숙소 · 장소 */
+.place{display:grid; grid-template-columns:230px minmax(0,1fr) 108px; gap:18px; align-items:center; padding:14px 4px 4px}
 .photos{display:grid; grid-template-columns:1fr 1fr; gap:10px; min-width:0}
 .shot{
-  position:relative; aspect-ratio:1/1; border-radius:10px; overflow:hidden;
-  background:var(--band); border:1px solid var(--line-2);
+  position:relative; aspect-ratio:1/1; border-radius:16px; overflow:hidden;
+  background:var(--band); border:1.5px dashed var(--line);
   display:flex; align-items:center; justify-content:center;
 }
+.shot.has{border-style:solid; border-color:transparent}
 .shot img{width:100%; height:100%; object-fit:cover; display:block}
-.shot .ph{color:var(--ink-3); font-size:10.5px; text-align:center; padding:0 6px; line-height:1.35}
+.shot .ph{color:var(--ink-3); font-size:11px; text-align:center; padding:0 6px; line-height:1.35}
 .shot input[type=file]{position:absolute; inset:0; opacity:0; cursor:pointer}
-.shot .clr{position:absolute; top:4px; right:4px; border:0; background:rgba(0,0,0,.5); color:#fff; border-radius:50%; width:20px; height:20px; font-size:12px; line-height:1; cursor:pointer; display:none}
+.shot .clr{position:absolute; top:5px; right:5px; border:0; background:rgba(0,0,0,.5); color:#fff; border-radius:50%; width:22px; height:22px; font-size:12px; line-height:1; cursor:pointer; display:none}
 .shot.has .clr{display:block}
-.pinfo{min-width:0; display:flex; flex-direction:column; gap:1px}
+.pinfo{min-width:0; display:flex; flex-direction:column; gap:2px}
 .pinfo input, .pinfo textarea{border:0; background:transparent; width:100%; resize:none}
-.pinfo .en{font-size:15.5px; font-weight:700}
-.pinfo .ko{font-size:14px; font-weight:600; color:var(--ink)}
+.pinfo .en{font-family:var(--display); font-size:18px; font-weight:400; color:var(--blue)}
+.pinfo .ko{font-size:14px; font-weight:700; color:var(--ink)}
 .pinfo .row{display:flex; align-items:flex-start; gap:6px; color:var(--ink-2); font-size:14px}
-.pinfo .row svg{width:15px; height:15px; flex:none; margin-top:3px; color:var(--ink-2)}
+.pinfo .row svg{width:15px; height:15px; flex:none; margin-top:3px; color:var(--red)}
 .pinfo .row .rowsp{width:15px; height:15px; flex:none}
-.pinfo .resv{color:var(--red); font-size:14px; font-weight:600}
+.pinfo .resv{color:var(--red); font-size:14px; font-weight:700}
 .qrbox{text-align:center}
-.qrbox canvas{display:block; margin:0 auto; border-radius:3px; background:#fff}
+.qrbox canvas{display:block; margin:0 auto; border-radius:8px; background:#fff}
 .qrbox .empty{
-  width:96px; height:96px; margin:0 auto; border:1px dashed var(--line); border-radius:5px;
+  width:96px; height:96px; margin:0 auto; border:1.5px dashed var(--line); border-radius:12px;
   display:flex; align-items:center; justify-content:center; color:var(--ink-3); font-size:10.5px;
   text-align:center; padding:6px; line-height:1.3;
 }
-.qrbox .url{border:0; background:transparent; width:100%; text-align:center; font-size:10.5px; color:var(--ink-2); font-family:var(--mono); margin-top:6px}
+.qrbox .url{border:0; background:transparent; width:100%; text-align:center; font-size:10.5px; color:var(--ink-3); margin-top:6px}
 .qrbox .maplink{
   display:flex; align-items:center; justify-content:center; gap:5px;
-  margin-top:4px; padding:6px 10px; border-radius:6px;
-  background:var(--band); color:var(--ink-2); font-size:11.5px; font-weight:600;
-  text-decoration:none; font-family:var(--sans);
+  margin-top:5px; padding:6px 10px; border-radius:999px;
+  background:var(--blue); color:#fff; font-size:11.5px; font-weight:700; text-decoration:none;
 }
-.qrbox .maplink:hover{background:var(--line-2); color:var(--ink)}
-.qrbox .maplink.off{opacity:.4; pointer-events:none; cursor:default}
+.qrbox .maplink:hover{opacity:.9}
+.qrbox .maplink.off{opacity:.3; pointer-events:none; cursor:default}
 @media (max-width:640px){
   .place{grid-template-columns:minmax(0,1fr); gap:10px}
   .photos{grid-column:1 / -1; gap:8px}
@@ -240,80 +309,86 @@ body{margin:0; background:var(--page); color:var(--ink); font-family:var(--sans)
   .qrbox canvas, .qrbox .empty{margin:0}
   .qrbox .capwrap{flex:1}
   .qrbox .url{text-align:left}
-  .qrbox .maplink{justify-content:flex-start}
+  .qrbox .maplink{justify-content:center; display:inline-flex}
 }
 
-/* 투어 (항공편/이동/장소와 같은 항목 블록) */
-.tour{padding:14px 2px; border-top:1px solid var(--line-2)}
-.tourgrid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px}
+/* 명소 · 체험 (사진 3장) */
+.tour{padding:12px 2px 2px}
+.tourgrid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px}
 .tourcol{display:flex; flex-direction:column; gap:6px; min-width:0}
 .tourshot{
-  position:relative; aspect-ratio:4/3; border-radius:10px; overflow:hidden;
-  background:var(--band); border:1px solid var(--line-2);
+  position:relative; aspect-ratio:4/3; border-radius:16px; overflow:hidden;
+  background:var(--band); border:1.5px dashed var(--line);
   display:flex; align-items:center; justify-content:center;
 }
+.tourshot.has{border-style:solid; border-color:transparent}
 .tourshot img{width:100%; height:100%; object-fit:cover; display:block}
-.tourshot .ph{color:var(--ink-3); font-size:10.5px; text-align:center; padding:0 6px; line-height:1.35}
+.tourshot .ph{color:var(--ink-3); font-size:11px; text-align:center; padding:0 6px; line-height:1.35}
 .tourshot input[type=file]{position:absolute; inset:0; opacity:0; cursor:pointer}
-.tourshot .clr{position:absolute; top:4px; right:4px; border:0; background:rgba(0,0,0,.5); color:#fff; border-radius:50%; width:20px; height:20px; font-size:12px; line-height:1; cursor:pointer; display:none}
+.tourshot .clr{position:absolute; top:5px; right:5px; border:0; background:rgba(0,0,0,.5); color:#fff; border-radius:50%; width:22px; height:22px; font-size:12px; line-height:1; cursor:pointer; display:none}
 .tourshot.has .clr{display:block}
-.tourcap{border:0; background:transparent; width:100%; text-align:center; font-size:13px; font-weight:600; font-family:var(--sans)}
+.tourcap{border:0; background:transparent; width:100%; text-align:center; font-family:var(--display); font-size:15px; color:var(--ink)}
 @media (max-width:640px){
-  .tourgrid{gap:8px}
-  .tourshot .ph{font-size:9px}
-  .tourcap{font-size:12px}
+  .tourgrid{gap:7px}
+  .tourshot{border-radius:12px}
+  .tourshot .ph{font-size:9.5px}
+  .tourcap{font-size:13px}
 }
 
-/* note */
-.note{padding:5px 2px}
-.note textarea{width:100%; border:0; background:transparent; resize:none; font-size:14.5px; line-height:1.55}
+/* 메모 */
+.note{padding:8px 12px; background:var(--band-2); border-radius:14px; border-left:4px solid var(--mustard)}
+.note textarea{width:100%; border:0; background:transparent; resize:none; font-size:14.5px; line-height:1.6}
 .notebar{display:flex; justify-content:flex-start; margin-bottom:2px}
 .notetoggle{
-  appearance:none; border:1px solid var(--line); background:transparent; color:var(--ink-2);
-  border-radius:12px; font-size:11px; font-weight:600; padding:2px 9px; cursor:pointer; font-family:var(--sans);
+  appearance:none; border:1px solid var(--line); background:var(--sheet); color:var(--ink-3);
+  border-radius:999px; font-size:11px; font-weight:700; padding:2px 10px; cursor:pointer;
 }
-.notetoggle:hover{border-color:var(--memo-emph); color:var(--memo-emph)}
-.note.emph textarea{color:var(--memo-emph)}
+.notetoggle:hover{border-color:var(--red); color:var(--red)}
+.note.emph{border-left-color:var(--red); background:color-mix(in srgb, var(--red) 7%, var(--sheet))}
+.note.emph textarea{color:var(--memo-emph); font-weight:700}
 
-/* add block */
-.addrow{display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; padding-top:2px}
+/* 항목 추가 버튼 */
+.addrow{display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; padding-top:12px; border-top:2px dashed var(--line-2)}
 .addrow button{
-  appearance:none; border:1px dashed var(--line); background:transparent; color:var(--ink-2);
-  border-radius:7px; font-size:12.5px; padding:5px 11px; cursor:pointer;
+  appearance:none; border:1.5px dashed var(--line); background:transparent; color:var(--ink-3);
+  border-radius:999px; font-size:12.5px; font-weight:700; padding:5px 12px; cursor:pointer;
 }
-.addrow button:hover{border-color:var(--blue); color:var(--blue)}
+.addrow button:hover{border-color:var(--red); border-style:solid; color:var(--red); background:var(--sheet)}
 
 input:focus, textarea:focus, select:focus{outline:none}
-input:focus-visible, textarea:focus-visible{outline:2px solid var(--blue); outline-offset:1px; border-radius:2px}
+input:focus-visible, textarea:focus-visible{outline:2px solid var(--blue); outline-offset:1px; border-radius:4px}
 input::placeholder, textarea::placeholder{color:var(--ph); opacity:1}
 [disabled]{opacity:.4; cursor:default}
 input[readonly], textarea[readonly]{cursor:default}
 
-/* ---------- panel ---------- */
-
-.panel{margin-top:22px; border:1px solid var(--line); border-radius:9px; background:var(--band-2)}
-.panel summary{cursor:pointer; padding:11px 14px; font-size:13px; font-weight:600; color:var(--ink-2)}
+/* ---------- 저장 · 백업 패널 ---------- */
+.panel{margin-top:26px; border:1px solid var(--line); border-radius:16px; background:var(--sheet)}
+.panel summary{cursor:pointer; padding:12px 16px; font-size:13px; font-weight:700; color:var(--ink-2)}
 .panel summary::-webkit-details-marker{display:none}
-.panel summary::before{content:"＋ "; color:var(--ink-3)}
+.panel summary::before{content:"＋ "; color:var(--red)}
 .panel[open] summary::before{content:"－ "}
-.panel .pbody{padding:0 14px 14px}
-.panel p{font-size:13px; color:var(--ink-2); line-height:1.65}
+.panel .pbody{padding:0 16px 16px}
+.panel p{font-size:13px; color:var(--ink-2); line-height:1.7}
 .btnrow{display:flex; flex-wrap:wrap; gap:7px; margin:8px 0}
 .rangerow{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0 2px; font-size:13px; color:var(--ink-2)}
-.rangerow input[type=date]{border:1px solid var(--line); border-radius:6px; background:var(--sheet); padding:5px 8px; font-family:var(--mono); font-size:13px; margin-left:6px}
-.btn{appearance:none; cursor:pointer; font-size:13px; font-weight:600; padding:8px 13px; border-radius:7px; border:1px solid var(--line); background:var(--sheet)}
+.rangerow input[type=date]{border:1px solid var(--line); border-radius:8px; background:var(--sheet); padding:5px 8px; font-size:13px; margin-left:6px}
+.btn{appearance:none; cursor:pointer; font-size:13px; font-weight:700; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:var(--sheet)}
 .btn.primary{background:var(--blue); border-color:var(--blue); color:#fff}
-textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border:1px solid var(--line); background:var(--sheet); color:var(--ink-2); font-family:var(--mono); font-size:11px; line-height:1.5}
-.status{font-size:12px; color:var(--ink-2); font-family:var(--mono); margin-top:6px}
+textarea.io{width:100%; min-height:120px; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--band-2); color:var(--ink-2); font-family:ui-monospace,monospace; font-size:11px; line-height:1.5}
+.status{font-size:12px; color:var(--ink-3); margin-top:6px}
+.footnote{text-align:center; margin:22px 0 0; font-family:var(--jp); font-size:12px; letter-spacing:.2em; color:var(--ph)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
 @media print{
   body{background:#fff}
-  .sheet{box-shadow:none; max-width:none; padding:0}
-  .metabar, .addrow, .blktools, .panel, .addwx, .wx .x, .qrbox .url, .qrbox .maplink, .dayx, .dayfold, .collapsedbar, .rangeset, .notebar{display:none!important}
-  .day{margin-top:20px}
-  .flight, .chain, .place, .refcard{-webkit-print-color-adjust:exact; print-color-adjust:exact}
-  @page{size:A4; margin:12mm}
+  .sheet{max-width:none; padding:0}
+  .hero{box-shadow:none; padding:18px 14px 30px}
+  .hero-sun{width:70px; height:70px}
+  .day{box-shadow:none; border-color:#ddd; break-inside:auto}
+  .metabar, .addrow, .blktools, .panel, .addwx, .wx .x, .qrbox .url, .qrbox .maplink, .dayx, .dayfold, .collapsedbar, .rangeset, .notebar, .footnote{display:none!important}
+  .day{margin-top:14px}
+  .hero, .flight, .chain, .place, .note, .daybadge, .holi, .move{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  @page{size:A4; margin:10mm}
 }
 </style>
 
@@ -321,8 +396,14 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
 <body>
 <div class="sheet">
   <header class="dochead">
-    <h1><input id="docTitle" aria-label="문서 제목" value="유럽 출장 스케줄"></h1>
-    <p class="range" id="docRange">2026.09.29 ~ 2026.10.14</p>
+    <div class="hero">
+      <span class="hero-sun" aria-hidden="true"></span>
+      <svg class="hero-fuji" viewBox="0 0 300 110" aria-hidden="true"><path d="M0 110 L96 30 Q110 18 124 18 Q138 18 152 30 L300 110 Z" fill="#FFFFFF"/><path d="M96 30 Q110 18 124 18 Q138 18 152 30 L140 40 L130 33 L120 42 L110 34 L100 40 Z" fill="#F6D3D6"/></svg>
+      <p class="hero-kicker">TOKYO · 東京 · 2026 → 2027</p>
+      <h1><input id="docTitle" aria-label="여행 제목" value="도쿄 가족여행"></h1>
+      <p class="hero-jp">家族みんなで、東京へ</p>
+      <p class="range" id="docRange">2026.12.31 ~ 2027.01.04</p>
+    </div>
     <div class="metabar">
       <span class="syncbadge wait" id="syncBadge">● 공용 저장소 연결 중…</span>
       <button class="ghost" id="btnSave">지금 저장</button>
@@ -356,6 +437,7 @@ textarea.io{width:100%; min-height:120px; padding:9px; border-radius:7px; border
       <p class="status" id="statusLine">저장 대기 중</p>
     </div>
   </details>
+  <p class="footnote">よい旅を · 즐거운 여행 되세요</p>
 </div>
 
 <script>/* QRTiny — byte-mode QR encoder (versions 1-10, EC level M). No dependencies. */
@@ -767,8 +849,9 @@ if(!window.__fbSource){
 <script>
 (function(){
   "use strict";
-  var KEY="milano-trip-doc-v1", START="2026-09-29", END="2026-10-13";
+  var KEY="milano-trip-doc-v1", START="2026-12-31", END="2027-01-04";
   var DOW=["일","월","화","수","목","금","토"];
+  var DOWJP=["日","月","火","水","木","金","土"];
 
   /* ---------- icons ---------- */
   function svg(inner, vb){ return '<svg viewBox="'+(vb||"0 0 24 24")+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>'; }
@@ -792,11 +875,10 @@ if(!window.__fbSource){
   var PLANE='<svg viewBox="0 0 40 24" fill="currentColor" aria-hidden="true"><path d="M39 12 C36 10.2 30 9.6 24 9.5 L6 9.9 C3 10.2 2 11 2 12 C2 13 3 13.8 6 14.1 L24 14.5 C30 14.4 36 13.8 39 12 Z"/><path d="M25 10 L13.5 2.8 L10 2.8 L16 10 Z"/><path d="M25 14 L13.5 21.2 L10 21.2 L16 14 Z"/><path d="M9 10.2 L4.4 6.4 L2.8 6.4 L5.6 10.2 Z"/><path d="M9 13.8 L4.4 17.6 L2.8 17.6 L5.6 13.8 Z"/></svg>';
   var PIN=svg('<path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>');
   var KINDLABEL={
-    flight:{portPh:{from:"출발 공항(코드)", to:"도착 공항(코드)"}, term:"TERMINAL NO", no:"편명 (예: KE927)", air:"항공사", dur:"※ 비행시간 · 좌석 · 기종", icon:PLANE},
-    train: {portPh:{from:"출발역", to:"도착역"}, term:"PLATFORM NO", no:"열차편명 (예: AVE 03621)", air:"철도회사", dur:"※ 소요시간 · 좌석", icon:MOVEIC.train},
-    bus:   {portPh:{from:"출발지", to:"도착지"}, term:"PLATFORM NO", no:"버스편명 · 노선", air:"버스회사", dur:"※ 소요시간 · 좌석", icon:MOVEIC.bus},
-    ferry: {portPh:{from:"출발항", to:"도착항"}, term:"PIER NO", no:"선편명 · 항로", air:"선사", dur:"※ 소요시간 · 선실", icon:MOVEIC.ship}
+    flight:{portPh:{from:"출발 공항 (예: 인천 ICN)", to:"도착 공항 (예: 나리타 NRT)"}, term:"TERMINAL", no:"편명 (예: KE703)", air:"항공사", dur:"※ 비행시간 · 좌석 · 수하물", icon:PLANE},
+    train: {portPh:{from:"출발역 (예: 나리타공항)", to:"도착역 (예: 닛포리)"}, term:"PLATFORM", no:"열차 (예: 스카이라이너 24호)", air:"철도회사 (예: 게이세이)", dur:"※ 소요시간 · 좌석 · 요금", icon:MOVEIC.train}
   };
+
   var TEL=svg('<path d="M5 4h3.5l1.6 4-2 1.4a12 12 0 0 0 5.5 5.5l1.4-2 4 1.6V19a1.5 1.5 0 0 1-1.7 1.5A15.5 15.5 0 0 1 3.5 5.7 1.5 1.5 0 0 1 5 4z"/>');
 
   /* ---------- storage (Firebase Realtime Database + local cache) ---------- */
@@ -867,7 +949,7 @@ if(!window.__fbSource){
   var synced = null;      /* 서버에 있다고 알고 있는 내용 (방금 올린 것 포함) */
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1036,10 +1118,10 @@ if(!window.__fbSource){
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     var before = stableStringify(normAll(state));
     state = next;
-    normalize(); fixShiftedDates(); applyConfirmed(); applyForcedRange();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights();
     saveLocal();
     if(stableStringify(normAll(state)) !== before){
-      titleIn.value = state.title || "유럽 출장 스케줄";
+      titleIn.value = state.title || "도쿄 가족여행";
       paintRange(); render();
     }
     if(diffUpdates(state, synced)) schedulePush(300);
@@ -1125,31 +1207,10 @@ if(!window.__fbSource){
 
   /* ---------- default ---------- */
   function blankDay(){ return {wx:[], note:"", blocks:[], collapsed:false}; }
-  var CONFIRMED = {
-    "2026-09-29": {from:"인천(ICN)", depT:"2", dep:"09:55",
-                   to:"마드리드 바라하스(MAD)", arrT:"1", arr:"18:00", plus:false,
-                   no:"OZ9805 (운항 KE0913)", air:"아시아나항공 · 대한항공 공동운항",
-                   dur:"※ 15시간 5분 · 일반석(Q) · B789 · 무료 수하물 1개"},
-    "2026-10-13": {from:"밀라노 말펜사(MXP)", depT:"1", dep:"22:00",
-                   to:"인천(ICN)", arrT:"2", arr:"16:35", plus:true,
-                   no:"OZ582", air:"아시아나항공",
-                   dur:"※ 11시간 35분 · 일반석(K) · A359 · 무료 수하물 1개"}
-  };
   function seed(){
     var list=days(START,END), d={};
     list.forEach(function(k){ d[k]=blankDay(); });
-    d[START].wx=[{city:"밀라노",lo:"",hi:"",ic:"part"}];
-    d[START].blocks=[
-      Object.assign({type:"flight", stops:""}, CONFIRMED[START]),
-      {type:"move", kind:"metro", txt:"마드리드 바라하스 T1 → 시내", stops:"", label:""},
-      {type:"place", en:"", ko:"", addr:"", tel:"", resv:"", url:"", cap:"찾아가는법", photos:["",""]}
-    ];
-    d["2026-10-13"].wx=[{city:"밀라노",lo:"",hi:"",ic:"part"}];
-    d["2026-10-13"].blocks=[
-      {type:"note", txt:"22:00 출발 — 체크아웃 후 말펜사 공항으로 이동, 3시간 전 도착 기준으로 역산"},
-      Object.assign({type:"flight"}, CONFIRMED["2026-10-13"])
-    ];
-    return {title:"유럽 출장 스케줄", dates:list, days:d, seedVersion:2, dateFix:1};
+    return {title:"도쿄 가족여행", dates:list, days:d, seedVersion:2, dateFix:1, forceRangeId:"2026-12-31~2027-01-04"};
   }
   var state=load();
   if(!state||!state.days) state=seed();
@@ -1168,59 +1229,11 @@ if(!window.__fbSource){
   }
   normalize();
 
-  /* 확정 항공편을 기존 저장분에 한 번만 채워 넣습니다 — 직접 적어둔 값은 건드리지 않습니다 */
-  function applyConfirmed(){
-    if(state.seedVersion>=2) return;
-    Object.keys(CONFIRMED).forEach(function(iso){
-      if(!state.days[iso]) state.days[iso]=blankDay();
-      var blocks=state.days[iso].blocks, f=null, i;
-      for(i=0;i<blocks.length;i++) if(blocks[i].type==="flight"){ f=blocks[i]; break; }
-      if(!f){
-        f={type:"flight",from:"",to:"",dep:"",arr:"",depT:"",arrT:"",no:"",air:"",dur:"",plus:false};
-        blocks.unshift(f);
-      }
-      var c=CONFIRMED[iso], fresh=!f.no && !f.dep && !f.arr;
-      Object.keys(c).forEach(function(k){
-        if(k==="plus"){ if(fresh) f.plus=c.plus; return; }
-        if(!f[k]) f[k]=c[k];
-      });
-      /* 목적지가 마드리드로 바뀌기 전의 기본 이동 블록만 교체 */
-      blocks.forEach(function(b){
-        if(b.type==="move" && b.txt==="말펜사 공항 → 밀라노 시내 (말펜사 익스프레스)"){
-          b.txt="마드리드 바라하스 T1 → 시내"; b.kind="metro";
-        }
-      });
-    });
-    if(state.title==="밀라노 출장 스케줄" || state.title==="밀라노 출장 스케쥴") state.title="유럽 출장 스케줄";
-    state.seedVersion=2; saveLocalDraft();
+  /* 예전 출장 제목이 남아 있으면 여행 제목으로 바꿉니다 (직접 지은 제목은 그대로) */
+  function migrateTitle(){
+    var OLD=["유럽 출장 스케줄","밀라노 출장 스케줄","밀라노 출장 스케쥴"];
+    if(!state.title || OLD.indexOf(state.title)!==-1) state.title="도쿄 가족여행";
   }
-  /* 날짜가 하루 밀려 저장된 기존 데이터를 제자리로 되돌립니다 */
-  function fixShiftedDates(){
-    if(state.dateFix===1){ return; }
-    var shifted = state.dates.indexOf("2026-09-28")>=0 && state.dates.indexOf("2026-10-13")<0;
-    if(shifted){
-      function mine(b){   /* 앱이 기본으로 넣어둔 블록인지 — 사용자가 적은 내용은 남깁니다 */
-        if(b.type==="flight") return b.no==="OZ9805 (운항 KE0913)" || b.no==="OZ582" || (!b.no && !b.from && !b.dep && !b.arr);
-        if(b.type==="move")   return b.txt==="마드리드 바라하스 T1 → 시내" || b.txt==="말펜사 공항 → 밀라노 시내 (말펜사 익스프레스)";
-        if(b.type==="place")  return !b.en && !b.ko && !b.addr && !b.tel && !b.resv && !b.url && !b.photo && !(b.photos&&b.photos.join(""));
-        if(b.type==="note")   return !b.txt || b.txt.indexOf("22:00 출발")===0 || b.txt.indexOf("체크아웃 후 공항 이동")===0;
-        return false;
-      }
-      var moved={};
-      state.dates.forEach(function(k){
-        var D=state.days[k]||blankDay();
-        D.blocks=(D.blocks||[]).filter(function(b){ return !mine(b); });
-        moved[shiftISO(k,1)]=D;
-      });
-      state.days=moved;
-      state.dates=days(START,END);
-      state.dates.forEach(function(k){ if(!state.days[k]) state.days[k]=blankDay(); });
-      state.seedVersion=0;   /* 확정 항공편을 올바른 날짜에 다시 넣습니다 */
-    }
-    state.dateFix=1;
-  }
-  fixShiftedDates();
-  applyConfirmed();
 
   /* 기간을 한 번 강제로 맞춥니다 (2026-12-31 ~ 2027-01-04).
      이미 적용된 적이 있으면(서버에 같은 표시가 있으면) 다시 하지 않으므로, 이후 직접 바꾼 기간은 그대로 유지됩니다.
@@ -1235,6 +1248,25 @@ if(!window.__fbSource){
     return true;
   }
   applyForcedRange();
+  migrateTitle();
+
+  /* 확정 항공편(여정 1·2)을 한 번만 넣습니다. 넣은 뒤 지우거나 고친 내용은 다시 덮어쓰지 않습니다. */
+  var FLIGHTS = {id:"YP731-YP732", list:[
+    {day:"2026-12-31", b:{type:"flight", from:"서울/인천 ICN", to:"도쿄/나리타 NRT", dep:"08:45", arr:"11:20", depT:"1", arrT:"2", no:"YP731", air:"에어프레미아", dur:"※ 여정 1 · 2시간 35분", plus:false}},
+    {day:"2027-01-04", b:{type:"flight", from:"도쿄/나리타 NRT", to:"서울/인천 ICN", dep:"12:30", arr:"15:20", depT:"2", arrT:"1", no:"YP732", air:"에어프레미아", dur:"※ 여정 2 · 2시간 50분", plus:false}}
+  ]};
+  function seedFlights(){
+    if(state.flightsSeedId === FLIGHTS.id) return false;
+    FLIGHTS.list.forEach(function(f){
+      if(!state.days[f.day]) state.days[f.day]=blankDay();
+      var blocks=state.days[f.day].blocks;
+      var exists=blocks.some(function(b){ return b.type==="flight" && b.no===f.b.no; });
+      if(!exists) blocks.unshift(JSON.parse(JSON.stringify(f.b)));
+    });
+    state.flightsSeedId = FLIGHTS.id;
+    return true;
+  }
+  seedFlights();
 
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
@@ -1268,7 +1300,7 @@ if(!window.__fbSource){
   }
 
   function flightBlock(b,day){
-    var kind = (b.kind==="train"||b.kind==="bus"||b.kind==="ferry") ? b.kind : "flight";
+    var kind = (b.kind==="train") ? "train" : "flight";
     var KL = KINDLABEL[kind];
     var w=E("div","blk");
     var f=E("div", kind==="flight" ? "flight" : "flight altmode "+kind);
@@ -1320,13 +1352,13 @@ if(!window.__fbSource){
       if(b.kind===k) o.selected=true; sel.appendChild(o);
     });
     m.appendChild(sel);
-    m.appendChild(inp("txt", b.txt, "이동 내용 (예: 니스 공항 앞 버스 12번으로 이동)", function(v){ b.txt=v; }));
+    m.appendChild(inp("txt", b.txt, "이동 내용 (예: 아야세역 → 아사쿠사, 치요다선 → 긴자선)", function(v){ b.txt=v; }));
     var chain=E("div","chain");
     var lab=E("div","lab");
-    lab.appendChild(inp("", b.label, "플랫폼/노선", function(v){ b.label=v; }));
+    lab.appendChild(inp("", b.label, "노선 (예: 치요다선)", function(v){ b.label=v; }));
     lab.appendChild(E("span",null,"경유 정류장 — 쉼표 또는 줄바꿈으로 구분"));
     chain.appendChild(lab);
-    var ta=area("", b.stops, "Aéroport/Promenade(승차역), La Vallière, Ferber, …", function(v){ b.stops=v; });
+    var ta=area("", b.stops, "아야세(승차), 기타센주, 니시닛포리, … (내릴 역)", function(v){ b.stops=v; });
     ta.addEventListener("blur",function(){
       var parts=ta.value.split(/\s*(?:»|,|\n)\s*/).filter(function(x){ return x.trim()!==""; });
       ta.value=parts.join(" » "); b.stops=ta.value; grow(ta); queueLocalDraft();
@@ -1421,15 +1453,15 @@ if(!window.__fbSource){
     p.appendChild(pw);
 
     var info=E("div","pinfo");
-    info.appendChild(inp("en", b.en, "영문 이름 (예: Hotel Federale)", function(v){ b.en=v; }));
-    info.appendChild(inp("ko", b.ko, "한글 이름 (예: 호텔 페데랄레)", function(v){ b.ko=v; }));
+    info.appendChild(inp("en", b.en, "이름 (예: Airbnb Ayase)", function(v){ b.en=v; }));
+    info.appendChild(inp("ko", b.ko, "한글 이름 (예: 아야세역 에어비앤비)", function(v){ b.ko=v; }));
     var r1=E("div","row"); r1.innerHTML=PIN;
-    r1.appendChild(area("", b.addr, "주소 — 현지어 그대로 적어두면 택시에서 보여주기 좋습니다", function(v){ b.addr=v; }));
+    r1.appendChild(area("", b.addr, "주소 — 일본어 그대로 적어두면 택시에서 보여주기 좋아요", function(v){ b.addr=v; }));
     info.appendChild(r1);
     var r2=E("div","row"); r2.appendChild(E("span","rowsp"));
     r2.appendChild(inp("", b.tel, "전화번호", function(v){ b.tel=v; }));
     info.appendChild(r2);
-    info.appendChild(inp("resv", b.resv, "예약번호 / 박수 / 조식 시간", function(v){ b.resv=v; }));
+    info.appendChild(inp("resv", b.resv, "예약번호 · 체크인 시간 · 출입 비밀번호", function(v){ b.resv=v; }));
     p.appendChild(info);
 
     var q=E("div","qrbox");
@@ -1484,7 +1516,7 @@ if(!window.__fbSource){
     tg.addEventListener("click",function(){ b.emph=!b.emph; saveLocalDraft(); render(); });
     bar.appendChild(tg);
     n.appendChild(bar);
-    n.appendChild(area("", b.txt, "메모 (예: ※ 샤를드골 공항 철도로 터미널2에서 터미널3으로 이동)", function(v){ b.txt=v; }));
+    n.appendChild(area("", b.txt, "메모 (예: 디즈니씨 개장 9시 — 8시 반까지 마이하마역 도착)", function(v){ b.txt=v; }));
     w.appendChild(n);
     return w;
   }
@@ -1514,7 +1546,7 @@ if(!window.__fbSource){
       clr.addEventListener("click",function(e){ e.preventDefault(); b.photos[i]=""; saveLocalDraft(); render(); });
       shot.appendChild(clr);
       col.appendChild(shot);
-      col.appendChild(inp("tourcap", b.caps[i], "장소 이름", function(v){ b.caps[i]=v; }));
+      col.appendChild(inp("tourcap", b.caps[i], "장소 (예: 센소지)", function(v){ b.caps[i]=v; }));
       grid.appendChild(col);
     });
     c.appendChild(grid);
@@ -1568,15 +1600,20 @@ if(!window.__fbSource){
     var d=new Date(iso+"T00:00:00");
     var sec=E("section","day");
     var head=E("div","dayhead");
-    var fold=E("button","dayfold","▼"); fold.type="button"; fold.title="날짜 숨기기";
+    var fold=E("button","dayfold","▾"); fold.type="button"; fold.title="날짜 숨기기";
     fold.addEventListener("click",function(){ D.collapsed=true; saveLocalDraft(); render(); });
     head.appendChild(fold);
+    var n1=state.dates.indexOf(card.start)+1, n2=state.dates.indexOf(card.end)+1;
+    head.appendChild(E("span","daybadge", grouped ? ("DAY "+n1+"–"+n2) : ("DAY "+n1)));
     if(grouped){
       var d2=new Date(card.end+"T00:00:00");
       head.appendChild(E("span","bigdate range", fmtLong(d)+" ~ "+fmtLong(d2)));
     } else {
-      head.appendChild(E("span","bigdate",(d.getMonth()+1)+"/"+d.getDate()));
-      head.appendChild(E("span","dow",DOW[d.getDay()]+"요일"));
+      head.appendChild(E("span","bigdate",(d.getMonth()+1)+"."+pad2(d.getDate())));
+      var dw=E("span","dow");
+      dw.appendChild(E("span","ko",DOW[d.getDay()]+"요일"));
+      dw.appendChild(E("span","jp",DOWJP[d.getDay()]+"曜日"));
+      head.appendChild(dw);
     }
     if(card.dates.indexOf(today)!==-1) head.appendChild(E("span","today","오늘"));
 
@@ -1629,7 +1666,7 @@ if(!window.__fbSource){
     D.wx.forEach(function(w,i){ wxw.appendChild(wxRow(iso,w,i)); });
     var aw=E("button","addwx", D.wx.length? "＋ 도시" : "＋ 날씨");
     aw.type="button";
-    aw.addEventListener("click",function(){ D.wx.push({city:"",lo:"",hi:"",ic:"part"}); saveLocalDraft(); render(); });
+    aw.addEventListener("click",function(){ D.wx.push({city:"도쿄",lo:"",hi:"",ic:"sun"}); saveLocalDraft(); render(); });
     wxw.appendChild(aw);
     head.appendChild(wxw);
     sec.appendChild(head);
@@ -1645,11 +1682,11 @@ if(!window.__fbSource){
     });
 
     var add=E("div","addrow");
-    [["항공편","flight"],["열차","train"],["장거리 버스","bus"],["페리","ferry"],["이동 · 경로","move"],["숙소 · 장소","place"],["투어","tour"],["메모","note"]].forEach(function(spec){
-      var btn=E("button",null,"＋ "+spec[0]); btn.type="button";
+    [["✈ 항공편","flight"],["🚆 열차","train"],["🚇 이동 · 경로","move"],["🏠 숙소 · 장소","place"],["📸 명소 · 체험","tour"],["📝 메모","note"]].forEach(function(spec){
+      var btn=E("button",null,spec[0]); btn.type="button";
       btn.addEventListener("click",function(){
         var t=spec[1], nb;
-        if(t==="flight"||t==="train"||t==="bus"||t==="ferry") nb={type:"flight",kind:t,from:"",to:"",dep:"",arr:"",depT:"",arrT:"",no:"",air:"",dur:"",plus:false};
+        if(t==="flight"||t==="train") nb={type:"flight",kind:t,from:"",to:"",dep:"",arr:"",depT:"",arrT:"",no:"",air:"",dur:"",plus:false};
         else if(t==="move") nb={type:"move",kind:"bus",txt:"",stops:"",label:""};
         else if(t==="place") nb={type:"place",en:"",ko:"",addr:"",tel:"",resv:"",url:"",cap:"찾아가는법",photos:["",""]};
         else if(t==="tour") nb={type:"tour",photos:["","",""],caps:["","",""]};
@@ -1717,7 +1754,7 @@ if(!window.__fbSource){
 
   /* ---------- head widgets ---------- */
   var titleIn=document.getElementById("docTitle");
-  titleIn.value=state.title||"유럽 출장 스케줄";
+  titleIn.value=state.title||"도쿄 가족여행";
   titleIn.addEventListener("input",function(){ state.title=titleIn.value; queueLocalDraft(); });
   function paintRange(){
     var l=state.dates;
