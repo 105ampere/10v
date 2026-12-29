@@ -940,7 +940,7 @@ if(!window.__fbSource){
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
   var dirty = false, lastSavedAt = "";   /* 저장 버튼을 누르기 전 고친 내용이 있는지 */
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1115,7 +1115,7 @@ if(!window.__fbSource){
     synced = clone(inc);
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     state = next;
-    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute();
     saveLocal();
     /* state 를 새 객체로 바꿨으므로 화면도 항상 새로 그려야 합니다.
        (내용이 같다고 다시 그리지 않으면, 화면의 입력칸·사진칸이 버려진 옛 객체를 가리켜
@@ -1313,6 +1313,54 @@ if(!window.__fbSource){
     return true;
   }
   seedDisney();
+
+  /* 1/1 아사쿠사 기모노 체험 예약을 한 번만 넣습니다 (이후 고치거나 지운 내용은 다시 덮어쓰지 않습니다) */
+  var KIMONO = {id:"ookini-asakusa-0101", day:"2027-01-01", b:{
+    type:"place", en:"Ookini Kimono Rental Asakusa Store", ko:"오오키니 기모노 렌탈 아사쿠사점",
+    addr:"〒111-0032 東京都台東区浅草1-16-11 The Room 浅草 2F・3F\nThe Room 浅草 2F/3F, 1-16-11 Asakusa, Taito City, Tokyo 111-0032",
+    tel:"", resv:"1/1 오전 11:00 기모노 체험 · 6명 예약", cap:"찾아가는법", photos:["",""],
+    url:"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("東京都台東区浅草1-16-11 The Room 浅草")
+  }};
+  function seedKimono(){
+    if(state.kimonoSeedId === KIMONO.id) return false;
+    if(state.days[KIMONO.day] || state.dates.indexOf(KIMONO.day)!==-1){
+      if(!state.days[KIMONO.day]) state.days[KIMONO.day]=blankDay();
+      var blocks=state.days[KIMONO.day].blocks;
+      var exists=blocks.some(function(b){ return b.type==="place" && /Ookini|오오키니/i.test((b.en||"")+(b.ko||"")); });
+      if(!exists){
+        var at=0;   /* 맨 앞의 이동(아야세 → 아사쿠사 등) 다음, 오전 첫 일정으로 넣습니다 */
+        while(at<blocks.length && (blocks[at].type==="move" || blocks[at].type==="flight")) at++;
+        blocks.splice(at,0,JSON.parse(JSON.stringify(KIMONO.b)));
+      }
+    }
+    state.kimonoSeedId = KIMONO.id;
+    return true;
+  }
+  seedKimono();
+
+  /* 1/1 아야세역 → 아사쿠사 기모노 가게 이동 경로를 한 번만 넣습니다.
+     맨 앞에 비어 있는 이동 칸이 있으면 그 칸을 채우고, 없으면 맨 앞에 새로 넣습니다. */
+  var KIMONO_ROUTE = {id:"ayase-asakusa-0101", day:"2027-01-01", b:{
+    type:"move", kind:"metro", txt:"아야세역 → 아사쿠사 기모노 가게 (11:00 예약)", label:"지요다선 · 도부선",
+    stops:"아야세 (지요다선) » 기타센주 (도부 스카이트리라인 환승 · 浅草행) » 아사쿠사 (가게까지 도보)"
+  }};
+  function seedKimonoRoute(){
+    if(state.kimonoRouteId === KIMONO_ROUTE.id) return false;
+    if(state.days[KIMONO_ROUTE.day] || state.dates.indexOf(KIMONO_ROUTE.day)!==-1){
+      if(!state.days[KIMONO_ROUTE.day]) state.days[KIMONO_ROUTE.day]=blankDay();
+      var blocks=state.days[KIMONO_ROUTE.day].blocks;
+      var already=blocks.some(function(b){ return b.type==="move" && /아야세/.test(b.txt||"") && /아사쿠사/.test(b.txt||""); });
+      if(!already){
+        var empty=null;
+        for(var i=0;i<blocks.length;i++){ if(blocks[i].type==="move" && !(blocks[i].txt||"").trim() && !(blocks[i].stops||"").trim()){ empty=blocks[i]; break; } }
+        if(empty){ Object.keys(KIMONO_ROUTE.b).forEach(function(k){ empty[k]=KIMONO_ROUTE.b[k]; }); }
+        else blocks.unshift(JSON.parse(JSON.stringify(KIMONO_ROUTE.b)));
+      }
+    }
+    state.kimonoRouteId = KIMONO_ROUTE.id;
+    return true;
+  }
+  seedKimonoRoute();
 
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
