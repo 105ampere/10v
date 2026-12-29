@@ -164,7 +164,7 @@ body{
   font-family:var(--display); font-size:13px; color:#fff; background:var(--matcha);
   border-radius:999px; padding:3px 10px;
 }
-.wxwrap{margin-left:auto; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px}
+.wxwrap{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-top:10px}
 .wx{display:flex; align-items:center; gap:4px; font-size:12.5px; color:var(--ink-2); white-space:nowrap; background:var(--band-2); border-radius:999px; padding:3px 10px}
 .wx .t{font-family:var(--jp); font-weight:700; font-variant-numeric:tabular-nums}
 .wx .t.lo{color:var(--blue)} .wx .t.hi{color:var(--red)}
@@ -266,7 +266,7 @@ body{
 .chain textarea{width:100%; border:0; background:transparent; color:#FFFFFF; font:inherit; resize:none; line-height:1.7}
 .chain textarea::placeholder{color:rgba(255,255,255,.8); opacity:1}
 .chain .lab{display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin-bottom:6px; font-size:12px; color:#FFFFFF}
-.chain .lab input{border:1px solid rgba(255,255,255,.45); background:var(--chain-field); color:#FFFFFF; border-radius:999px; padding:3px 10px; width:120px; font:inherit; text-align:center}
+.chain .lab input{border:1px solid rgba(255,255,255,.45); background:var(--chain-field); color:#FFFFFF; border-radius:999px; padding:3px 12px; width:120px; max-width:100%; font:inherit; text-align:center}
 .chain .lab input::placeholder{color:rgba(255,255,255,.85); opacity:1}
 
 /* 숙소 · 장소 */
@@ -1317,6 +1317,25 @@ if(!window.__fbSource){
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
   function grow(ta){ ta.style.height="auto"; ta.style.height=(ta.scrollHeight+2)+"px"; }
+  /* 글자 길이에 맞춰 입력칸(알약 모양 등)의 너비를 늘리고 줄입니다 — 글자가 잘리지 않도록 */
+  var __measure=null;
+  function fitWidth(el, minPx, extraPx){
+    function run(){
+      if(!el.isConnected) return;
+      var cs=getComputedStyle(el);
+      __measure = __measure || document.createElement("canvas").getContext("2d");
+      __measure.font = cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;
+      var t = el.value || el.placeholder || "";
+      var w = Math.ceil(__measure.measureText(t).width)
+            + parseFloat(cs.paddingLeft||0) + parseFloat(cs.paddingRight||0)
+            + parseFloat(cs.borderLeftWidth||0) + parseFloat(cs.borderRightWidth||0) + (extraPx||4);
+      el.style.width = Math.max(minPx||0, w) + "px";
+    }
+    el.addEventListener("input", run);
+    requestAnimationFrame(run);
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    return el;
+  }
   function inp(cls,val,ph,on,attrs){
     var i=document.createElement("input"); i.className=cls||""; i.value=val||""; i.placeholder=ph||"";
     if(attrs) Object.keys(attrs).forEach(function(k){ i.setAttribute(k,attrs[k]); });
@@ -1363,8 +1382,8 @@ if(!window.__fbSource){
       p.appendChild(row);
       var term=E("div","term");
       term.appendChild(E("span",null,KL.term+" :"));
-      term.appendChild(inp("", which==="from"?b.depT:b.arrT, "—",
-        function(v){ if(which==="from") b.depT=v; else b.arrT=v; }));
+      term.appendChild(fitWidth(inp("", which==="from"?b.depT:b.arrT, "—",
+        function(v){ if(which==="from") b.depT=v; else b.arrT=v; }), 24));
       p.appendChild(term);
       if(which==="to"){
         var nd=E("label","nextday");
@@ -1401,7 +1420,7 @@ if(!window.__fbSource){
     m.appendChild(inp("txt", b.txt, "이동 내용 (예: 아야세역 → 아사쿠사, 치요다선 → 긴자선)", function(v){ b.txt=v; }));
     var chain=E("div","chain");
     var lab=E("div","lab");
-    lab.appendChild(inp("", b.label, "노선 (예: 치요다선)", function(v){ b.label=v; }));
+    lab.appendChild(fitWidth(inp("", b.label, "노선 (예: 치요다선)", function(v){ b.label=v; }), 80, 6));
     lab.appendChild(E("span",null,"경유 정류장 — 쉼표 또는 줄바꿈으로 구분"));
     chain.appendChild(lab);
     var ta=area("", b.stops, "아야세(승차), 기타센주, 니시닛포리, … (내릴 역)", function(v){ b.stops=v; });
@@ -1622,7 +1641,7 @@ if(!window.__fbSource){
     box.appendChild(E("span",null,"/"));
     box.appendChild(inp("deg hi t", w.hi, "0", function(v){ w.hi=v; }, {inputmode:"numeric","aria-label":"최고 기온"}));
     box.appendChild(E("span","t","°"));
-    box.appendChild(inp("city", w.city, "도시", function(v){ w.city=v; }));
+    box.appendChild(fitWidth(inp("city", w.city, "도시", function(v){ w.city=v; }), 30));
     var ib=E("div","icbox"); ib.innerHTML=WX[w.ic]||WX.sun;
     var sel=document.createElement("select"); sel.className="ic"; sel.setAttribute("aria-label","날씨");
     Object.keys(WXNAME).forEach(function(k){
@@ -1677,6 +1696,15 @@ if(!window.__fbSource){
     if(card.dates.indexOf(today)!==-1) head.appendChild(E("span","today","오늘"));
 
     sec.appendChild(head);
+
+    /* 날씨 — 날짜 줄 아래에 따로 한 줄로 (휴대폰에서도 읽기 쉽게) */
+    var wxw=E("div","wxwrap");
+    D.wx.forEach(function(w,i){ wxw.appendChild(wxRow(iso,w,i)); });
+    var aw=E("button","addwx", D.wx.length ? "＋ 도시 추가" : "＋ 날씨 추가");
+    aw.type="button";
+    aw.addEventListener("click",function(){ D.wx.push({city:"도쿄",lo:"",hi:"",ic:"sun"}); saveLocalDraft(); render(); });
+    wxw.appendChild(aw);
+    sec.appendChild(wxw);
 
     D.blocks.forEach(function(b,idx){
       var node = b.type==="flight" ? flightBlock(b,iso)
