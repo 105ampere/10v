@@ -347,6 +347,29 @@ body{
   .tourcap{font-size:13px}
 }
 
+/* 시간표 (시간 · 장소 · 포인트) */
+.sched{border:1.5px solid var(--line); border-radius:14px; overflow:hidden; background:var(--sheet)}
+.sched .shead, .sched .srow{display:grid; grid-template-columns:64px minmax(0,1.1fr) minmax(0,1.6fr) 26px; align-items:start; gap:0 10px; padding:7px 12px}
+.sched .shead{background:var(--band-2); font-size:11.5px; font-weight:700; color:var(--ink-3); letter-spacing:.04em; padding-top:8px; padding-bottom:8px}
+.sched .srow{border-top:1px solid var(--line-2)}
+.sched .srow:nth-child(even){background:color-mix(in srgb, var(--band-2) 45%, transparent)}
+.sched input, .sched textarea{border:0; background:transparent; width:100%; resize:none; overflow:hidden; line-height:1.45; font-family:var(--sans)}
+.sched .st{font-family:var(--jp); font-weight:700; color:var(--red); font-size:14px; font-variant-numeric:tabular-nums}
+.sched .sp{font-weight:700; font-size:14px; color:var(--ink)}
+.sched .sn{font-size:13px; color:var(--ink-2)}
+.sched .sx{border:0; background:transparent; color:var(--ph); cursor:pointer; font-size:13px; padding:2px; opacity:.6}
+.sched .sx:hover{color:var(--red); opacity:1}
+.sched .sadd{display:block; width:100%; border:0; border-top:1px dashed var(--line); background:transparent; color:var(--ink-3); font-size:12px; font-weight:700; padding:7px; cursor:pointer}
+.sched .sadd:hover{color:var(--red)}
+@media (max-width:640px){
+  .sched .shead{display:none}
+  .blk-sched{padding-top:26px}
+  .sched .srow{grid-template-columns:52px minmax(0,1fr) 22px; gap:0 8px; padding:8px 10px}
+  .sched .srow .sn{grid-column:2 / 3}
+  .sched .srow .sx{grid-column:3; grid-row:1}
+}
+@media print{ .sched .sx, .sched .sadd{display:none!important} .sched{-webkit-print-color-adjust:exact; print-color-adjust:exact} }
+
 /* 메모 */
 .note{padding:8px 12px; background:var(--band-2); border-radius:14px; border-left:4px solid var(--mustard)}
 .note textarea{width:100%; border:0; background:transparent; resize:none; font-size:14.5px; line-height:1.6}
@@ -940,7 +963,7 @@ if(!window.__fbSource){
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
   var dirty = false, lastSavedAt = "";   /* 저장 버튼을 누르기 전 고친 내용이 있는지 */
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1115,7 +1138,7 @@ if(!window.__fbSource){
     synced = clone(inc);
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     state = next;
-    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan();
     saveLocal();
     /* state 를 새 객체로 바꿨으므로 화면도 항상 새로 그려야 합니다.
        (내용이 같다고 다시 그리지 않으면, 화면의 입력칸·사진칸이 버려진 옛 객체를 가리켜
@@ -1381,6 +1404,36 @@ if(!window.__fbSource){
     return true;
   }
   seedWeather();
+
+  /* 1/1 아사쿠사 기모노 코스 시간표를 한 번만 넣습니다 (기모노 가게 칸 바로 아래) */
+  var ASAKUSA_PLAN = {id:"asakusa-kimono-0101", day:"2027-01-01", b:{type:"sched", rows:[
+    {t:"12:00", p:"가미나리몬", n:"큰 빨간 등불 앞 기념사진"},
+    {t:"12:15", p:"나카미세 거리", n:"간식 먹으며 천천히 구경"},
+    {t:"12:45", p:"센소지 본당 · 새해 참배", n:"줄이 길 수 있음 · 오미쿠지(운세 뽑기) · 흩어지면 가미나리몬 앞에서 만나기"},
+    {t:"13:45", p:"아사쿠사 신사", n:"센소지 바로 옆, 덜 붐비는 사진 장소"},
+    {t:"14:15", p:"점심 (아사쿠사)", n:"앉아서 먹는 가게 (텐동 · 몬자야키 · 소바)"},
+    {t:"15:30", p:"덴보인 거리 · 호피 거리", n:"에도 분위기 골목 산책, 간식"},
+    {t:"16:15", p:"아사쿠사 문화관광센터 전망대", n:"나카미세 · 스카이트리 전망, 실내 휴식 (1/1 운영 확인)"},
+    {t:"16:45", p:"스미다강 · 아즈마바시", n:"해 질 녘 스카이트리 배경 기모노 사진"},
+    {t:"17:15", p:"기모노 가게로 이동", n:""},
+    {t:"17:30", p:"기모노 반납", n:""}
+  ]}};
+  function seedAsakusaPlan(){
+    if(state.asakusaPlanId === ASAKUSA_PLAN.id) return false;
+    if(state.days[ASAKUSA_PLAN.day] || state.dates.indexOf(ASAKUSA_PLAN.day)!==-1){
+      if(!state.days[ASAKUSA_PLAN.day]) state.days[ASAKUSA_PLAN.day]=blankDay();
+      var blocks=state.days[ASAKUSA_PLAN.day].blocks;
+      var exists=blocks.some(function(b){ return b.type==="sched" && (b.rows||[]).some(function(r){ return /가미나리몬/.test(r.p||""); }); });
+      if(!exists){
+        var at=blocks.length;
+        for(var i=0;i<blocks.length;i++){ if(blocks[i].type==="place" && /Ookini|오오키니/i.test((blocks[i].en||"")+(blocks[i].ko||""))){ at=i+1; break; } }
+        blocks.splice(at,0,JSON.parse(JSON.stringify(ASAKUSA_PLAN.b)));
+      }
+    }
+    state.asakusaPlanId = ASAKUSA_PLAN.id;
+    return true;
+  }
+  seedAsakusaPlan();
 
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
@@ -1652,6 +1705,31 @@ if(!window.__fbSource){
     return w;
   }
 
+  /* 시간표 블록: 시간 · 장소 · 포인트 */
+  function schedBlock(b){
+    var w=E("div","blk blk-sched");
+    var box=E("div","sched");
+    if(!Array.isArray(b.rows)) b.rows=[];
+    var head=E("div","shead");
+    head.appendChild(E("span",null,"시간")); head.appendChild(E("span",null,"장소")); head.appendChild(E("span",null,"포인트")); head.appendChild(E("span",null,""));
+    box.appendChild(head);
+    b.rows.forEach(function(r,i){
+      var row=E("div","srow");
+      row.appendChild(inp("st", r.t, "00:00", function(v){ r.t=v; }, {inputmode:"numeric"}));
+      row.appendChild(area("sp", r.p, "장소", function(v){ r.p=v; }));
+      row.appendChild(area("sn", r.n, (r.p ? "" : "포인트"), function(v){ r.n=v; }));
+      var x=E("button","sx","✕"); x.type="button"; x.title="이 줄 삭제";
+      x.addEventListener("click",function(){ b.rows.splice(i,1); saveLocalDraft(); render(); });
+      row.appendChild(x);
+      box.appendChild(row);
+    });
+    var add=E("button","sadd","＋ 줄 추가"); add.type="button";
+    add.addEventListener("click",function(){ b.rows.push({t:"",p:"",n:""}); saveLocalDraft(); render(); });
+    box.appendChild(add);
+    w.appendChild(box);
+    return w;
+  }
+
   function noteBlock(b){
     var w=E("div","blk");
     var n=E("div","note"+(b.emph?" emph":""));
@@ -1779,13 +1857,14 @@ if(!window.__fbSource){
                : b.type==="move"   ? moveBlock(b,iso)
                : b.type==="place"  ? placeBlock(b,iso)
                : b.type==="tour"   ? tourBlock(b,iso)
+               : b.type==="sched"  ? schedBlock(b)
                :                     noteBlock(b);
       node.appendChild(tools(iso,idx));
       sec.appendChild(node);
     });
 
     var add=E("div","addrow");
-    [["✈ 항공편","flight"],["🚆 열차","train"],["🚇 이동 · 경로","move"],["🏠 숙소 · 장소","place"],["📸 명소 · 체험","tour"],["📝 메모","note"]].forEach(function(spec){
+    [["✈ 항공편","flight"],["🚆 열차","train"],["🚇 이동 · 경로","move"],["🏠 숙소 · 장소","place"],["📸 명소 · 체험","tour"],["🗓 시간표","sched"],["📝 메모","note"]].forEach(function(spec){
       var btn=E("button",null,spec[0]); btn.type="button";
       btn.addEventListener("click",function(){
         var t=spec[1], nb;
@@ -1793,6 +1872,7 @@ if(!window.__fbSource){
         else if(t==="move") nb={type:"move",kind:"bus",txt:"",stops:"",label:""};
         else if(t==="place") nb={type:"place",en:"",ko:"",addr:"",tel:"",resv:"",url:"",cap:"찾아가는법",photos:["",""]};
         else if(t==="tour") nb={type:"tour",photos:["","",""],caps:["","",""]};
+        else if(t==="sched") nb={type:"sched",rows:[{t:"",p:"",n:""}]};
         else nb={type:"note",txt:""};
         D.blocks.push(nb); saveLocalDraft(); render();
       });
