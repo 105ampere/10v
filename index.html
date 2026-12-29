@@ -940,7 +940,7 @@ if(!window.__fbSource){
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
   var dirty = false, lastSavedAt = "";   /* 저장 버튼을 누르기 전 고친 내용이 있는지 */
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1115,7 +1115,7 @@ if(!window.__fbSource){
     synced = clone(inc);
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     state = next;
-    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather();
     saveLocal();
     /* state 를 새 객체로 바꿨으므로 화면도 항상 새로 그려야 합니다.
        (내용이 같다고 다시 그리지 않으면, 화면의 입력칸·사진칸이 버려진 옛 객체를 가리켜
@@ -1361,6 +1361,26 @@ if(!window.__fbSource){
     return true;
   }
   seedKimonoRoute();
+
+  /* 12/29 기준 일기예보로 날씨 칸을 한 번만 채웁니다 (이후 직접 고친 값은 다시 덮어쓰지 않습니다) */
+  var WEATHER = {id:"forecast-20261229", days:{
+    "2026-12-31":[{city:"도쿄",lo:"3",hi:"10",ic:"rain"}],
+    "2027-01-01":[{city:"아사쿠사",lo:"5",hi:"14",ic:"rain"}],
+    "2027-01-02":[{city:"디즈니씨",lo:"2",hi:"10",ic:"sun"}],
+    "2027-01-03":[{city:"도쿄",lo:"1",hi:"10",ic:"sun"}],
+    "2027-01-04":[{city:"도쿄",lo:"1",hi:"13",ic:"sun"}]
+  }};
+  function seedWeather(){
+    if(state.weatherSeedId === WEATHER.id) return false;
+    Object.keys(WEATHER.days).forEach(function(k){
+      if(!state.days[k] && state.dates.indexOf(k)===-1) return;
+      if(!state.days[k]) state.days[k]=blankDay();
+      state.days[k].wx = JSON.parse(JSON.stringify(WEATHER.days[k]));
+    });
+    state.weatherSeedId = WEATHER.id;
+    return true;
+  }
+  seedWeather();
 
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
