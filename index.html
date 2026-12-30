@@ -967,7 +967,7 @@ if(!window.__fbSource){
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
   var dirty = false, lastSavedAt = "";   /* 저장 버튼을 누르기 전 고친 내용이 있는지 */
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId","shibuyaPlanId","shibuyaPlanV2"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId","shibuyaPlanId","shibuyaPlanV2","shibuyaPlanV3","shibuyaPlanV4"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1142,7 +1142,7 @@ if(!window.__fbSource){
     synced = clone(inc);
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     state = next;
-    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan(); seedShibuyaPlan(); seedShibuyaV2();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan(); seedShibuyaPlan(); seedShibuyaV2(); seedShibuyaV3(); seedShibuyaV4();
     saveLocal();
     /* state 를 새 객체로 바꿨으므로 화면도 항상 새로 그려야 합니다.
        (내용이 같다고 다시 그리지 않으면, 화면의 입력칸·사진칸이 버려진 옛 객체를 가리켜
@@ -1494,6 +1494,60 @@ if(!window.__fbSource){
     return true;
   }
   seedShibuyaV2();
+
+  /* 1/3: 캣 스트리트에 래그태그 하라주쿠점을 넣고 이후 시간을 15분씩 미룹니다 (한 번만) */
+  var SHIBUYA_V3 = {id:"harajuku-shibuya-0103-v3-ragtag", day:"2027-01-03", shift:15, rows:[
+    {t:"13:30", p:"캣 스트리트 · 래그태그 하라주쿠점", n:"2층 남성복 · 3층 명품 (제냐 · 로로피아나는 운)"},
+    {t:"14:15", p:"캣 스트리트 → 시부야", n:"도보 약 20분 · 스트리트 숍"}
+  ]};
+  function shiftTime(t,min){
+    var m=/^(\d{1,2}):(\d{2})$/.exec((t||"").trim()); if(!m) return t;
+    var v=(+m[1])*60+(+m[2])+min; v=((v%1440)+1440)%1440;
+    return ("0"+Math.floor(v/60)).slice(-2)+":"+("0"+(v%60)).slice(-2);
+  }
+  function seedShibuyaV3(){
+    if(state.shibuyaPlanV3 === SHIBUYA_V3.id) return false;
+    var day=state.days[SHIBUYA_V3.day];
+    if(day){
+      var target=null;
+      for(var i=0;i<day.blocks.length;i++){
+        if(day.blocks[i].type==="sched" && (day.blocks[i].rows||[]).some(function(r){ return /다케시타/.test(r.p||""); })){ target=day.blocks[i]; break; }
+      }
+      if(target && !target.rows.some(function(r){ return /래그태그|RAGTAG/i.test((r.p||"")+(r.n||"")); })){
+        var at=-1;
+        for(var j=0;j<target.rows.length;j++){ if(/캣 스트리트/.test(target.rows[j].p||"")){ at=j; break; } }
+        if(at!==-1){
+          for(var k=at+1;k<target.rows.length;k++) target.rows[k].t=shiftTime(target.rows[k].t, SHIBUYA_V3.shift);
+          var add=JSON.parse(JSON.stringify(SHIBUYA_V3.rows));
+          target.rows.splice.apply(target.rows,[at,1].concat(add));
+        }
+      }
+    }
+    state.shibuyaPlanV3 = SHIBUYA_V3.id;
+    return true;
+  }
+  seedShibuyaV3();
+
+  /* 1/3: 두 그룹 표기를 ① ② 로 바꾸고, 래그태그 설명을 간단히 (한 번만) */
+  var SHIBUYA_V4 = {id:"harajuku-shibuya-0103-v4-labels", day:"2027-01-03"};
+  function seedShibuyaV4(){
+    if(state.shibuyaPlanV4 === SHIBUYA_V4.id) return false;
+    var day=state.days[SHIBUYA_V4.day];
+    if(day){
+      day.blocks.forEach(function(b){
+        if(b.type!=="sched") return;
+        (b.rows||[]).forEach(function(r){
+          var p=r.p||"";
+          if(/아이들/.test(p) && /파르코/.test(p)) r.p="① 파르코 6층 (닌텐도)";
+          else if(/제부/.test(p) && /세카스토/.test(p)) r.p="② 세카스토 스페인자카점";
+          else if(/래그태그/.test(p)) r.n="브랜드 중고숍";
+        });
+      });
+    }
+    state.shibuyaPlanV4 = SHIBUYA_V4.id;
+    return true;
+  }
+  seedShibuyaV4();
 
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
