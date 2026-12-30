@@ -967,7 +967,7 @@ if(!window.__fbSource){
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
   var dirty = false, lastSavedAt = "";   /* 저장 버튼을 누르기 전 고친 내용이 있는지 */
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId","shibuyaPlanId","shibuyaPlanV2","shibuyaPlanV3","shibuyaPlanV4","day1PlanId","asakusaEveningId","kimonoRouteFix"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId","shibuyaPlanId","shibuyaPlanV2","shibuyaPlanV3","shibuyaPlanV4","day1PlanId","asakusaEveningId","kimonoRouteFix","asakusaEveningV2"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1142,7 +1142,7 @@ if(!window.__fbSource){
     synced = clone(inc);
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     state = next;
-    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan(); seedShibuyaPlan(); seedShibuyaV2(); seedShibuyaV3(); seedShibuyaV4(); seedDay1Plan(); seedAsakusaEvening(); seedKimonoRouteFix();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan(); seedShibuyaPlan(); seedShibuyaV2(); seedShibuyaV3(); seedShibuyaV4(); seedDay1Plan(); seedAsakusaEvening(); seedKimonoRouteFix(); seedAsakusaEveningV2();
     saveLocal();
     /* state 를 새 객체로 바꿨으므로 화면도 항상 새로 그려야 합니다.
        (내용이 같다고 다시 그리지 않으면, 화면의 입력칸·사진칸이 버려진 옛 객체를 가리켜
@@ -1620,6 +1620,40 @@ if(!window.__fbSource){
     return true;
   }
   seedKimonoRouteFix();
+
+  /* 1/1 저녁: 기모노 반납 → 쿠라스시 아사쿠사 ROX점 → A안 아키하바라 / B안 기타센주 반주 (한 번만) */
+  var ASAKUSA_EVE2 = {id:"asakusa-kura-0101-v2", rows:[
+    {t:"17:45", p:"저녁 · 쿠라스시 아사쿠사 ROX점", n:"글로벌 플래그십 · 아사쿠사 ROX 4층 · 빗쿠라퐁 가챠 · 사격 · 고리 던지기"},
+    {t:"19:15", p:"A안 · 아키하바라 구경", n:"긴자선 → 스에히로초 (패스 가능) · 가챠 · 장난감 · 게임"},
+    {t:"20:45", p:"A안 · 귀가", n:"히비야선 → 기타센주 → 지요다선 → 아야세 (약 30분)"},
+    {t:"19:15", p:"B안 · 숙소로 귀가", n:"도부 스카이트리라인 → 기타센주 → 지요다선 (도부선은 스이카)"},
+    {t:"20:30", p:"B안 · 기타센주 이자카야", n:"가볍게 반주 · 숙소에서 1정거장"}
+  ]};
+  function seedAsakusaEveningV2(){
+    if(state.asakusaEveningV2 === ASAKUSA_EVE2.id) return false;
+    var day=state.days["2027-01-01"];
+    if(day){
+      var target=null;
+      for(var i=0;i<day.blocks.length;i++){
+        if(day.blocks[i].type==="sched" && (day.blocks[i].rows||[]).some(function(r){ return /가미나리몬/.test(r.p||""); })){ target=day.blocks[i]; break; }
+      }
+      if(target && !target.rows.some(function(r){ return /쿠라스시/.test(r.p||""); })){
+        var oldP=["아사쿠사 → 아키하바라","아키하바라 구경","저녁 · 회전초밥"];
+        target.rows=target.rows.filter(function(r){
+          var p=r.p||"";
+          if(oldP.indexOf(p)!==-1) return false;
+          if(p==="귀가" && /히비야선/.test(r.n||"")) return false;
+          return true;
+        });
+        var at=target.rows.length;
+        for(var j=0;j<target.rows.length;j++){ if(/기모노 반납/.test(target.rows[j].p||"")) at=j+1; }
+        target.rows.splice.apply(target.rows,[at,0].concat(JSON.parse(JSON.stringify(ASAKUSA_EVE2.rows))));
+      }
+    }
+    state.asakusaEveningV2 = ASAKUSA_EVE2.id;
+    return true;
+  }
+  seedAsakusaEveningV2();
 
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
