@@ -967,7 +967,7 @@ if(!window.__fbSource){
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
   var dirty = false, lastSavedAt = "";   /* 저장 버튼을 누르기 전 고친 내용이 있는지 */
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId","shibuyaPlanId","shibuyaPlanV2","shibuyaPlanV3","shibuyaPlanV4"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId","shibuyaPlanId","shibuyaPlanV2","shibuyaPlanV3","shibuyaPlanV4","day1PlanId","asakusaEveningId"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1142,7 +1142,7 @@ if(!window.__fbSource){
     synced = clone(inc);
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     state = next;
-    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan(); seedShibuyaPlan(); seedShibuyaV2(); seedShibuyaV3(); seedShibuyaV4();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan(); seedShibuyaPlan(); seedShibuyaV2(); seedShibuyaV3(); seedShibuyaV4(); seedDay1Plan(); seedAsakusaEvening();
     saveLocal();
     /* state 를 새 객체로 바꿨으므로 화면도 항상 새로 그려야 합니다.
        (내용이 같다고 다시 그리지 않으면, 화면의 입력칸·사진칸이 버려진 옛 객체를 가리켜
@@ -1548,6 +1548,60 @@ if(!window.__fbSource){
     return true;
   }
   seedShibuyaV4();
+
+  /* 12/31 첫날 세부 시간표 (항공편 바로 아래, 한 번만) */
+  var DAY1_PLAN = {id:"day1-kitasenju-ayase-1231", day:"2026-12-31", b:{type:"sched", rows:[
+    {t:"11:20", p:"나리타공항 도착 (제2터미널)", n:"입국 수속 · 짐 찾기"},
+    {t:"12:30", p:"게이세이 본선 → 닛포리", n:"특급 · 자유석 · 스이카 (약 80분)"},
+    {t:"13:50", p:"닛포리 → 니시닛포리", n:"도보 약 5분 → 지요다선 (패스 가능)"},
+    {t:"14:10", p:"기타센주", n:"마루이 · 루미네 식당가에서 점심 · 구경"},
+    {t:"15:45", p:"기타센주 → 아야세", n:"지요다선 1정거장"},
+    {t:"16:00", p:"숙소 체크인", n:"짐 풀고 휴식"},
+    {t:"17:30", p:"장보기", n:"이토요카도 아야세점 · 도큐스토어 (역 바로 앞)"},
+    {t:"18:30", p:"(선택) 오야타 온천 묘진노유", n:"아야세역에서 버스 → 오야타 정류장 · 미취학 무료"},
+    {t:"20:00", p:"늦은 저녁 · 야키토리 이자카야", n:"아야세역 근처 · 12/31은 일찍 닫을 수 있음"}
+  ]}};
+  function seedDay1Plan(){
+    if(state.day1PlanId === DAY1_PLAN.id) return false;
+    var day=state.days[DAY1_PLAN.day];
+    if(day){
+      var exists=day.blocks.some(function(b){ return b.type==="sched" && (b.rows||[]).some(function(r){ return /기타센주/.test(r.p||""); }); });
+      if(!exists){
+        var at=0;
+        for(var i=0;i<day.blocks.length;i++){ if(day.blocks[i].type==="flight"){ at=i+1; break; } }
+        day.blocks.splice(at,0,JSON.parse(JSON.stringify(DAY1_PLAN.b)));
+      }
+    }
+    state.day1PlanId = DAY1_PLAN.id;
+    return true;
+  }
+  seedDay1Plan();
+
+  /* 1/1 기모노 반납 후 아키하바라 저녁 (아사쿠사 시간표 뒤에 이어 붙임, 한 번만) */
+  var ASAKUSA_EVE = {id:"asakusa-akihabara-0101", day:"2027-01-01", rows:[
+    {t:"17:45", p:"아사쿠사 → 아키하바라", n:"긴자선 → 스에히로초 (패스 가능) · 도보 약 5분"},
+    {t:"18:00", p:"아키하바라 구경", n:"가챠 · 장난감 · 게임 매장"},
+    {t:"19:00", p:"저녁 · 회전초밥", n:"스시로 아키하바라역앞점 등 (가챠는 쿠라스시)"},
+    {t:"20:30", p:"귀가", n:"히비야선 → 기타센주 → 지요다선 → 아야세 (약 30분)"}
+  ]};
+  function seedAsakusaEvening(){
+    if(state.asakusaEveningId === ASAKUSA_EVE.id) return false;
+    var day=state.days[ASAKUSA_EVE.day];
+    if(day){
+      var target=null;
+      for(var i=0;i<day.blocks.length;i++){
+        if(day.blocks[i].type==="sched" && (day.blocks[i].rows||[]).some(function(r){ return /가미나리몬/.test(r.p||""); })){ target=day.blocks[i]; break; }
+      }
+      if(target && !target.rows.some(function(r){ return /아키하바라/.test(r.p||""); })){
+        var at=target.rows.length;
+        for(var j=0;j<target.rows.length;j++){ if(/기모노 반납/.test(target.rows[j].p||"")){ at=j+1; } }
+        target.rows.splice.apply(target.rows,[at,0].concat(JSON.parse(JSON.stringify(ASAKUSA_EVE.rows))));
+      }
+    }
+    state.asakusaEveningId = ASAKUSA_EVE.id;
+    return true;
+  }
+  seedAsakusaEvening();
 
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
