@@ -357,6 +357,10 @@ body{
 .sched .st{font-family:var(--jp); font-weight:700; color:var(--red); font-size:14px; font-variant-numeric:tabular-nums}
 .sched .sp{font-weight:700; font-size:14px; color:var(--ink)}
 .sched .sn{font-size:13px; color:var(--ink-2)}
+.sched .srow.tag-kids{background:color-mix(in srgb, var(--mustard) 12%, var(--sheet)); box-shadow:inset 4px 0 0 var(--mustard)}
+.sched .srow.tag-adult{background:color-mix(in srgb, var(--blue) 9%, var(--sheet)); box-shadow:inset 4px 0 0 var(--blue)}
+.sched .srow.tag-meet{background:color-mix(in srgb, var(--red) 8%, var(--sheet)); box-shadow:inset 4px 0 0 var(--red)}
+.sched .srow.tag-meet .sp{color:var(--red)}
 .sched .sx{border:0; background:transparent; color:var(--ph); cursor:pointer; font-size:13px; padding:2px; opacity:.6}
 .sched .sx:hover{color:var(--red); opacity:1}
 .sched .sadd{display:block; width:100%; border:0; border-top:1px dashed var(--line); background:transparent; color:var(--ink-3); font-size:12px; font-weight:700; padding:7px; cursor:pointer}
@@ -963,7 +967,7 @@ if(!window.__fbSource){
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
   var dirty = false, lastSavedAt = "";   /* 저장 버튼을 누르기 전 고친 내용이 있는지 */
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId","shibuyaPlanId","shibuyaPlanV2"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1138,7 +1142,7 @@ if(!window.__fbSource){
     synced = clone(inc);
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     state = next;
-    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan(); seedShibuyaPlan(); seedShibuyaV2();
     saveLocal();
     /* state 를 새 객체로 바꿨으므로 화면도 항상 새로 그려야 합니다.
        (내용이 같다고 다시 그리지 않으면, 화면의 입력칸·사진칸이 버려진 옛 객체를 가리켜
@@ -1435,6 +1439,62 @@ if(!window.__fbSource){
   }
   seedAsakusaPlan();
 
+  /* 1/3 하라주쿠 · 시부야 코스 시간표를 한 번만 넣습니다 (그날 맨 위) */
+  var SHIBUYA_PLAN = {id:"harajuku-shibuya-0103", day:"2027-01-03", b:{type:"sched", rows:[
+    {t:"09:30", p:"숙소 출발", n:"지요다선 → 메이지진구마에 (약 40분)"},
+    {t:"10:15", p:"다케시타 거리", n:"크레페 · 간식 · 잡화"},
+    {t:"11:30", p:"세카스토 하라주쿠", n:"구제 쇼핑"},
+    {t:"12:30", p:"점심", n:"하라주쿠 · 오모테산도"},
+    {t:"13:30", p:"캣 스트리트 → 시부야", n:"도보 약 20분 · 스트리트 숍"},
+    {t:"14:30", p:"시부야 파르코 6층", n:"닌텐도 도쿄 · 포켓몬센터"},
+    {t:"15:30", p:"스크램블 교차로 · 하치코", n:"기념사진"},
+    {t:"16:00", p:"(선택) 세카스토 시부야", n:"추가 쇼핑"},
+    {t:"17:00", p:"저녁 후 귀가", n:"지요다선 → 아야세 (약 50분)"}
+  ]}};
+  function seedShibuyaPlan(){
+    if(state.shibuyaPlanId === SHIBUYA_PLAN.id) return false;
+    if(state.days[SHIBUYA_PLAN.day] || state.dates.indexOf(SHIBUYA_PLAN.day)!==-1){
+      if(!state.days[SHIBUYA_PLAN.day]) state.days[SHIBUYA_PLAN.day]=blankDay();
+      var blocks=state.days[SHIBUYA_PLAN.day].blocks;
+      var exists=blocks.some(function(b){ return b.type==="sched" && (b.rows||[]).some(function(r){ return /다케시타|세카스토/.test(r.p||""); }); });
+      if(!exists) blocks.unshift(JSON.parse(JSON.stringify(SHIBUYA_PLAN.b)));
+    }
+    state.shibuyaPlanId = SHIBUYA_PLAN.id;
+    return true;
+  }
+  seedShibuyaPlan();
+
+  /* 1/3 시부야: 두 그룹(아이들 / 제부)으로 나눠 동시에 진행 + 오후 관광 추가로 시간표를 한 번 바꿉니다 */
+  var SHIBUYA_V2 = {id:"harajuku-shibuya-0103-v2", day:"2027-01-03", rows:[
+    {t:"09:30", p:"숙소 출발", n:"지요다선 → 메이지진구마에 (약 40분)"},
+    {t:"10:15", p:"다케시타 거리", n:"크레페 · 간식 · 잡화"},
+    {t:"11:30", p:"세카스토 하라주쿠 (플래그십)", n:"메인 구제 쇼핑"},
+    {t:"12:30", p:"점심", n:"하라주쿠 · 오모테산도"},
+    {t:"13:30", p:"캣 스트리트 → 시부야", n:"도보 약 20분 · 스트리트 숍"},
+    {t:"14:30", p:"🧒 아이들 · 시부야 파르코 6층", n:"닌텐도 도쿄 · 포켓몬센터", tag:"kids"},
+    {t:"14:30", p:"👕 제부 · 세카스토 스페인자카점", n:"파르코에서 도보 2~3분", tag:"adult"},
+    {t:"15:30", p:"🔁 다시 만나기", n:"파르코 6층 포켓몬센터 앞", tag:"meet"},
+    {t:"15:45", p:"스크램블 교차로 · 하치코", n:"기념사진"},
+    {t:"16:15", p:"시부야 스카이 (전망대)", n:"해 질 녘 → 야경 · 사전 예매 필수 (대안: 미야시타 파크, 무료)"},
+    {t:"17:30", p:"저녁", n:"시부야"},
+    {t:"18:30", p:"귀가", n:"지요다선 → 아야세 (약 50분)"}
+  ]};
+  function seedShibuyaV2(){
+    if(state.shibuyaPlanV2 === SHIBUYA_V2.id) return false;
+    if(state.days[SHIBUYA_V2.day] || state.dates.indexOf(SHIBUYA_V2.day)!==-1){
+      if(!state.days[SHIBUYA_V2.day]) state.days[SHIBUYA_V2.day]=blankDay();
+      var blocks=state.days[SHIBUYA_V2.day].blocks, target=null;
+      for(var i=0;i<blocks.length;i++){
+        if(blocks[i].type==="sched" && (blocks[i].rows||[]).some(function(r){ return /다케시타/.test(r.p||""); })){ target=blocks[i]; break; }
+      }
+      if(target) target.rows = JSON.parse(JSON.stringify(SHIBUYA_V2.rows));
+      else blocks.unshift({type:"sched", rows:JSON.parse(JSON.stringify(SHIBUYA_V2.rows))});
+    }
+    state.shibuyaPlanV2 = SHIBUYA_V2.id;
+    return true;
+  }
+  seedShibuyaV2();
+
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
   function grow(ta){ ta.style.height="auto"; ta.style.height=(ta.scrollHeight+2)+"px"; }
@@ -1714,7 +1774,7 @@ if(!window.__fbSource){
     head.appendChild(E("span",null,"시간")); head.appendChild(E("span",null,"장소")); head.appendChild(E("span",null,"포인트")); head.appendChild(E("span",null,""));
     box.appendChild(head);
     b.rows.forEach(function(r,i){
-      var row=E("div","srow");
+      var row=E("div","srow"+(r.tag ? " tag-"+r.tag : ""));
       row.appendChild(inp("st", r.t, "00:00", function(v){ r.t=v; }, {inputmode:"numeric"}));
       row.appendChild(area("sp", r.p, "장소", function(v){ r.p=v; }));
       row.appendChild(area("sn", r.n, (r.p ? "" : "포인트"), function(v){ r.n=v; }));
