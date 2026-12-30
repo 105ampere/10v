@@ -967,7 +967,7 @@ if(!window.__fbSource){
   var confirmed = null;   /* 서버가 실제로 받았다고 확인된 내용 — 이 기기에 보관 */
   var ready = false, connected = false, pendingWrites = 0, pendingRemote = null, tPush = null;
   var dirty = false, lastSavedAt = "";   /* 저장 버튼을 누르기 전 고친 내용이 있는지 */
-  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId","shibuyaPlanId","shibuyaPlanV2","shibuyaPlanV3","shibuyaPlanV4","day1PlanId","asakusaEveningId"];
+  var META = ["title","dates","seedVersion","dateFix","forceRangeId","flightsSeedId","staySeedId","staySiteId","disneySeedId","kimonoSeedId","kimonoRouteId","weatherSeedId","asakusaPlanId","shibuyaPlanId","shibuyaPlanV2","shibuyaPlanV3","shibuyaPlanV4","day1PlanId","asakusaEveningId","kimonoRouteFix"];
   var writeDenied = false;
 
   function clone(o){ return o==null ? null : JSON.parse(JSON.stringify(o)); }
@@ -1142,7 +1142,7 @@ if(!window.__fbSource){
     synced = clone(inc);
     var next = localUp ? applyUpdates(inc, localUp) : clone(inc);
     state = next;
-    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan(); seedShibuyaPlan(); seedShibuyaV2(); seedShibuyaV3(); seedShibuyaV4(); seedDay1Plan(); seedAsakusaEvening();
+    normalize(); applyForcedRange(); migrateTitle(); seedFlights(); seedStay(); seedStaySite(); seedDisney(); seedKimono(); seedKimonoRoute(); seedWeather(); seedAsakusaPlan(); seedShibuyaPlan(); seedShibuyaV2(); seedShibuyaV3(); seedShibuyaV4(); seedDay1Plan(); seedAsakusaEvening(); seedKimonoRouteFix();
     saveLocal();
     /* state 를 새 객체로 바꿨으므로 화면도 항상 새로 그려야 합니다.
        (내용이 같다고 다시 그리지 않으면, 화면의 입력칸·사진칸이 버려진 옛 객체를 가리켜
@@ -1603,6 +1603,24 @@ if(!window.__fbSource){
   }
   seedAsakusaEvening();
 
+  /* 1/1 아야세 → 아사쿠사 지하철 경로 복구 (지워졌을 때만 한 번 다시 넣음) */
+  var KIMONO_ROUTE_FIX = "ayase-asakusa-0101-restore";
+  function seedKimonoRouteFix(){
+    if(state.kimonoRouteFix === KIMONO_ROUTE_FIX) return false;
+    var day=state.days[KIMONO_ROUTE.day];
+    if(day){
+      var has=day.blocks.some(function(b){ return b.type==="move" && /아야세/.test((b.txt||"")+(b.stops||"")) && /아사쿠사/.test((b.txt||"")+(b.stops||"")); });
+      if(!has){
+        var at=0;
+        for(var i=0;i<day.blocks.length;i++){ if(day.blocks[i].type==="place"){ at=i; break; } }
+        day.blocks.splice(at,0,JSON.parse(JSON.stringify(KIMONO_ROUTE.b)));
+      }
+    }
+    state.kimonoRouteFix = KIMONO_ROUTE_FIX;
+    return true;
+  }
+  seedKimonoRouteFix();
+
   /* ---------- dom helpers ---------- */
   function E(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
   function grow(ta){ ta.style.height="auto"; ta.style.height=(ta.scrollHeight+2)+"px"; }
@@ -1648,7 +1666,7 @@ if(!window.__fbSource){
     var arr=state.days[day].blocks;
     up.addEventListener("click",function(){ if(idx>0){ arr.splice(idx-1,0,arr.splice(idx,1)[0]); saveLocalDraft(); render(); } });
     dn.addEventListener("click",function(){ if(idx<arr.length-1){ arr.splice(idx+1,0,arr.splice(idx,1)[0]); saveLocalDraft(); render(); } });
-    rm.addEventListener("click",function(){ arr.splice(idx,1); saveLocalDraft(); render(); });
+    rm.addEventListener("click",function(){ if(!confirm("이 칸을 통째로 삭제할까요?\n(안의 내용도 모두 지워집니다)")) return; arr.splice(idx,1); saveLocalDraft(); render(); });
     t.appendChild(up); t.appendChild(dn); t.appendChild(rm);
     return t;
   }
